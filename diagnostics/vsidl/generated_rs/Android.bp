@@ -41,5 +41,5 @@ genrule {
         "$(genDir) " +
         "$(out)" +
         " '$(locations :libdiagnostics_v1_protos)'" +
-        " -- --target-api latest",
+        " -- --target-api pdk29",
 }
