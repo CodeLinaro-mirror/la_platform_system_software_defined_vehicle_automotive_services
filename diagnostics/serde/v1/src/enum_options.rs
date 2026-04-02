@@ -35,7 +35,10 @@ fn get_varint_option(enum_descriptor: &EnumDescriptor, option_id: u32) -> Option
 }
 
 /// Helper function for retrieving option value as an `UnknownValueRef`.
-fn get_option_by_id(enum_descriptor: &EnumDescriptor, option_id: u32) -> Option<UnknownValueRef> {
+fn get_option_by_id(
+    enum_descriptor: &EnumDescriptor,
+    option_id: u32,
+) -> Option<UnknownValueRef<'_>> {
     enum_descriptor.proto().options.special_fields.unknown_fields().get(option_id)
 }
 
