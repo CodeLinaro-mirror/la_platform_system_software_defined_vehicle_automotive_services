@@ -15,14 +15,24 @@
 # //system/software_defined_vehicle/middleware/service_authz/proto/sdv/authz/policy/authz_policy.proto
 # proto-message: AuthzPolicy
 
-# ACL policies for ConCal Unit Types.
+server {
+  service: "com.android.sdv.user_preferences.UserPreferencesAdminService"
+  channel: "com-android-sdv-user-preferences-user-preferences-admin-service"
+}
 
-acls { name: "Internal" include: "com.android.sdv.sample.oem.concal.SampleOemConCalServiceBundle" }
+server {
+  service: "com.android.sdv.user_preferences.UserPreferencesManagementService"
+  channel: "com-android-sdv-user-preferences-user-preferences-management-service"
+}
 
-unit_types { name: "ConCalRegistrationService" acl_names: "Internal" }
+server {
+  service: "com.android.sdv.user_preferences.UserPreferencesRegistryService"
+  channel: "com-android-sdv-user-preferences-user-preferences-registry-service"
+}
 
-unit_types { name: "ConCalUpdateService" acl_names: "Internal" }
+client { service: "com.android.sdv.user_preferences.view.ChangeNotifier" allow_all_channels: true }
 
-unit_types { name: "calib.server.ConCalCalibrationService" acl_names: "Internal" }
-
-unit_types { name: "calib.ConCalCalibrationNotificationService" acl_names: "Internal" }
+client {
+  service: "com.android.sdv.user_preferences.user_controllable.UserControllableService"
+  allow_all_channels: true
+}
