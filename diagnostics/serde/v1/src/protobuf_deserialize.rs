@@ -179,16 +179,20 @@ impl<'de> DeserializeSeed<'de> for FieldDeserializeSeed<'_> {
                 let mut repeated_field = self.descriptor.mut_repeated(&mut **self.message);
 
                 for _ in 0..count {
-                    if let Some(element_value) = seq.next_element_seed(
-                        ValueDeserializeSeed::new(self.descriptor, &self.runtime_type),
-                    )? {
-                        repeated_field.push(element_value);
-                    } else {
-                        return Err(A::Error::custom(format!(
-                            "Fixed-size repeated field size mismatch: expected {}, actual {}",
-                            count,
-                            repeated_field.len()
-                        )));
+                    match seq.next_element_seed(ValueDeserializeSeed::new(
+                        self.descriptor,
+                        &self.runtime_type,
+                    ))? {
+                        Some(element_value) => {
+                            repeated_field.push(element_value);
+                        }
+                        _ => {
+                            return Err(A::Error::custom(format!(
+                                "Fixed-size repeated field size mismatch: expected {}, actual {}",
+                                count,
+                                repeated_field.len()
+                            )));
+                        }
                     }
                 }
 
@@ -867,7 +871,7 @@ mod tests {
     /// via `DeserializeSeed` (rather than `Deserialize`).
     #[macro_export]
     macro_rules! prepare_descriptors_and_deserializer {
-        ($proto_file:expr, $message_name:expr, $file_descriptor:ident, $message_descriptor:ident) => {
+        ($proto_file:expr_2021, $message_name:expr_2021, $file_descriptor:ident, $message_descriptor:ident) => {
             // Single instantiation of `FileDescriptor` to ensure both expected and
             // actual deserialized proto messages use the same descriptor instance.
             // This is required for correct equality check.
