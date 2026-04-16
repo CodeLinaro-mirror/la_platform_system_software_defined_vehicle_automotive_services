@@ -20,12 +20,12 @@
 acls {
   name: "Internal"
   include: "com.android.sdv.user_preferences.UserPreferencesServiceBundle"
-  include: "com.sdv.oem.user_preferences.UserPreferencesServiceBundle"
+  include: "com.android.sdv.sample.user_preferences.UserPreferencesServiceBundle"
 }
 
 acls {
   name: "Public"
-  include: "com.sdv.oem.user_preferences.*"
+  include: "com.android.sdv.sample.user_preferences.*"
   include: "com.android.testapp.sdvcarmonitor.SdvCarMonitorTestApp"
 }
 
@@ -38,3 +38,10 @@ unit_types { name: "UserPreferencesRegistryService" acl_names: "Internal" }
 unit_types { name: "user_controllable.UserControllableService" acl_names: "Public" }
 
 unit_types { name: "view.ChangeNotifier" acl_names: "Public" }
+
+# Permissions
+
+server {
+  service: "com.android.sdv.user_preferences.UserPreferencesManagementService"
+  channel: "com-android-sdv-user-preferences-user-preferences-management-service"
+}
