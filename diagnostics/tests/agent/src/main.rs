@@ -34,7 +34,7 @@ use sdv_comms::sd::ServiceUnitChangeEvent;
 use sdv_comms::sd::{ServiceDiscoveryManager, ServiceUnitDefinition, UnitType};
 use sdv_comms::ContextRef;
 use sdv_config_provider::{vsidl_provider, vsidl_provider_api::VsidlConfigProvider};
-use sdv_dump::DumpBinderConnection;
+use sdv_debug_utils::DebugBinderConnection;
 use sdv_status_rs::{SdvResult, SdvStatus, SdvStatusCode};
 use sdv_uds_comms::doip::listener::DoipListener;
 use sdv_uds_comms::traits::Listener;
@@ -88,7 +88,7 @@ async fn main() -> anyhow::Result<()> {
     sdv_log::init_logger("sdv_diagnostics_agent")?;
     sdv_tracing::init_tracing();
 
-    let dm = DumpBinderConnection::initialize(DUMP_REPORT_TITLE, BINDER_TAG);
+    let dm = DebugBinderConnection::initialize(DUMP_REPORT_TITLE, BINDER_TAG);
     let dumpsys_logger = Arc::new(Logger::new());
     dm.add_reporter("Log", &dumpsys_logger);
 

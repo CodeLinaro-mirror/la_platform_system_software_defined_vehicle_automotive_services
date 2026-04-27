@@ -43,7 +43,7 @@ rust_defaults {
         "libsdv_config_provider",
         "libthiserror",
         "libfutures_executor",
-        "libsdv_dump",
+        "libsdv_debug_utils",
     ],
     proc_macros: [
         "libasync_trait",
