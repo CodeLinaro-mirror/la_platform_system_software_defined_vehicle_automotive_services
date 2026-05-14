@@ -31,7 +31,6 @@ rust_defaults {
         "libmockall",
         "libvsidl_v1_proto_rs",
         "libsdv_vsidl_common",
-        "libmockall",
     ],
     edition: "2021",
     lints: "android",
