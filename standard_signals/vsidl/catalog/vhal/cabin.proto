@@ -1,0 +1,772 @@
+// Copyright (C) 2026 The Android Open Source Project
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// you may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+syntax = "proto3";
+
+package com.android.sdv.standard_signals.vhal;
+
+// VHAL Property: DOOR_POS
+// Group: SYSTEM
+// Area: DOOR
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L2557](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=2557)
+message DoorPos {
+  int32 value = 1;
+}
+
+// VHAL Property: DOOR_MOVE
+// Group: SYSTEM
+// Area: DOOR
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L2594](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=2594)
+message DoorMove {
+  int32 value = 1;
+}
+
+// VHAL Property: DOOR_LOCK
+// Group: SYSTEM
+// Area: DOOR
+// @change_mode: ON_CHANGE
+// @access: READ
+// Declaration:
+// [VehicleProperty.aidl#L2609](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=2609)
+message DoorLock {
+  bool value = 1;
+}
+
+// VHAL Property: DOOR_CHILD_LOCK_ENABLED
+// Group: SYSTEM
+// Area: DOOR
+// @change_mode: ON_CHANGE
+// @access: READ
+// Declaration:
+// [VehicleProperty.aidl#L2626](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=2626)
+message DoorChildLockEnabled {
+  bool value = 1;
+}
+
+// VHAL Property: MIRROR_Z_POS
+// Group: SYSTEM
+// Area: MIRROR
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L2667](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=2667)
+message MirrorZPos {
+  int32 value = 1;
+}
+
+// VHAL Property: MIRROR_Z_MOVE
+// Group: SYSTEM
+// Area: MIRROR
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L2705](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=2705)
+message MirrorZMove {
+  int32 value = 1;
+}
+
+// VHAL Property: MIRROR_Y_POS
+// Group: SYSTEM
+// Area: MIRROR
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L2746](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=2746)
+message MirrorYPos {
+  int32 value = 1;
+}
+
+// VHAL Property: MIRROR_Y_MOVE
+// Group: SYSTEM
+// Area: MIRROR
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L2783](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=2783)
+message MirrorYMove {
+  int32 value = 1;
+}
+
+// VHAL Property: MIRROR_LOCK
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: ON_CHANGE
+// @access: READ
+// Declaration:
+// [VehicleProperty.aidl#L2798](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=2798)
+message MirrorLock {
+  bool value = 1;
+}
+
+// VHAL Property: MIRROR_FOLD
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: ON_CHANGE
+// @access: READ
+// Declaration:
+// [VehicleProperty.aidl#L2813](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=2813)
+message MirrorFold {
+  bool value = 1;
+}
+
+// VHAL Property: MIRROR_AUTO_FOLD_ENABLED
+// Group: SYSTEM
+// Area: MIRROR
+// @change_mode: ON_CHANGE
+// @access: READ
+// Declaration:
+// [VehicleProperty.aidl#L2831](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=2831)
+message MirrorAutoFoldEnabled {
+  bool value = 1;
+}
+
+// VHAL Property: MIRROR_AUTO_TILT_ENABLED
+// Group: SYSTEM
+// Area: MIRROR
+// @change_mode: ON_CHANGE
+// @access: READ
+// Declaration:
+// [VehicleProperty.aidl#L2849](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=2849)
+message MirrorAutoTiltEnabled {
+  bool value = 1;
+}
+
+// VHAL Property: SEAT_MEMORY_SELECT
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: WRITE
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L2881](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=2881)
+message SeatMemorySelect {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_MEMORY_SET
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: WRITE
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L2907](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=2907)
+message SeatMemorySet {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_BELT_BUCKLED
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// Declaration:
+// [VehicleProperty.aidl#L2925](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=2925)
+message SeatBeltBuckled {
+  bool value = 1;
+}
+
+// VHAL Property: SEAT_BELT_HEIGHT_POS
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L2963](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=2963)
+message SeatBeltHeightPos {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_BELT_HEIGHT_MOVE
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L3003](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3003)
+message SeatBeltHeightMove {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_FORE_AFT_POS
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L3040](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3040)
+message SeatForeAftPos {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_FORE_AFT_MOVE
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L3079](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3079)
+message SeatForeAftMove {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_BACKREST_ANGLE_1_POS
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L3120](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3120)
+message SeatBackrestAngle1Pos {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_BACKREST_ANGLE_1_MOVE
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L3159](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3159)
+message SeatBackrestAngle1Move {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_BACKREST_ANGLE_2_POS
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L3202](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3202)
+message SeatBackrestAngle2Pos {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_BACKREST_ANGLE_2_MOVE
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L3241](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3241)
+message SeatBackrestAngle2Move {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_HEIGHT_POS
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L3277](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3277)
+message SeatHeightPos {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_HEIGHT_MOVE
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L3314](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3314)
+message SeatHeightMove {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_DEPTH_POS
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L3354](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3354)
+message SeatDepthPos {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_DEPTH_MOVE
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L3392](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3392)
+message SeatDepthMove {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_TILT_POS
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L3431](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3431)
+message SeatTiltPos {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_TILT_MOVE
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L3470](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3470)
+message SeatTiltMove {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_LUMBAR_FORE_AFT_POS
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L3507](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3507)
+message SeatLumbarForeAftPos {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_LUMBAR_FORE_AFT_MOVE
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L3547](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3547)
+message SeatLumbarForeAftMove {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_LUMBAR_SIDE_SUPPORT_POS
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L3584](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3584)
+message SeatLumbarSideSupportPos {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_LUMBAR_SIDE_SUPPORT_MOVE
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L3624](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3624)
+message SeatLumbarSideSupportMove {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_HEADREST_HEIGHT_POS
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: ON_CHANGE
+// @access: READ
+// Declaration:
+// [VehicleProperty.aidl#L3645](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3645)
+message SeatHeadrestHeightPos {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_HEADREST_HEIGHT_POS_V2
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L3684](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3684)
+message SeatHeadrestHeightPosV2 {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_HEADREST_HEIGHT_MOVE
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L3725](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3725)
+message SeatHeadrestHeightMove {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_HEADREST_ANGLE_POS
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L3760](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3760)
+message SeatHeadrestAnglePos {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_HEADREST_ANGLE_MOVE
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L3800](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3800)
+message SeatHeadrestAngleMove {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_HEADREST_FORE_AFT_POS
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L3835](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3835)
+message SeatHeadrestForeAftPos {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_HEADREST_FORE_AFT_MOVE
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L3875](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3875)
+message SeatHeadrestForeAftMove {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_FOOTWELL_LIGHTS_STATE
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_supported_values_list
+// Declaration:
+// [VehicleProperty.aidl#L3902](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3902)
+message SeatFootwellLightsState {
+  // VHAL Enum: VehicleLightState
+  // Declaration:
+  // [VehicleLightState.aidl](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleLightState.aidl)
+  enum VehicleLightState {
+    VEHICLE_LIGHT_STATE_OFF = 0;
+    VEHICLE_LIGHT_STATE_ON = 1;
+    VEHICLE_LIGHT_STATE_DAYTIME_RUNNING = 2;
+  }
+
+  VehicleLightState value = 1;
+}
+
+// VHAL Property: SEAT_FOOTWELL_LIGHTS_SWITCH
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_supported_values_list
+// Declaration:
+// [VehicleProperty.aidl#L3933](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3933)
+message SeatFootwellLightsSwitch {
+  // VHAL Enum: VehicleLightSwitch
+  // Declaration:
+  // [VehicleLightSwitch.aidl](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleLightSwitch.aidl)
+  enum VehicleLightSwitch {
+    VEHICLE_LIGHT_SWITCH_OFF = 0;
+    VEHICLE_LIGHT_SWITCH_ON = 1;
+    VEHICLE_LIGHT_SWITCH_DAYTIME_RUNNING = 2;
+    VEHICLE_LIGHT_SWITCH_AUTOMATIC = 256;
+  }
+
+  VehicleLightSwitch value = 1;
+}
+
+// VHAL Property: SEAT_EASY_ACCESS_ENABLED
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// Declaration:
+// [VehicleProperty.aidl#L3950](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3950)
+message SeatEasyAccessEnabled {
+  bool value = 1;
+}
+
+// VHAL Property: SEAT_AIRBAG_ENABLED
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// Declaration:
+// [VehicleProperty.aidl#L3971](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3971)
+message SeatAirbagEnabled {
+  bool value = 1;
+}
+
+// VHAL Property: SEAT_AIRBAGS_DEPLOYED
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_supported_values_list
+// Declaration:
+// [VehicleProperty.aidl#L3999](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=3999)
+message SeatAirbagsDeployed {
+  // VHAL Enum: VehicleAirbagLocation
+  // Declaration:
+  // [VehicleAirbagLocation.aidl](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleAirbagLocation.aidl)
+  enum VehicleAirbagLocation {
+    VEHICLE_AIRBAG_LOCATION_UNSPECIFIED = 0;
+    VEHICLE_AIRBAG_LOCATION_OTHER = 1;
+    VEHICLE_AIRBAG_LOCATION_FRONT = 2;
+    VEHICLE_AIRBAG_LOCATION_KNEE = 4;
+    VEHICLE_AIRBAG_LOCATION_LEFT_SIDE = 8;
+    VEHICLE_AIRBAG_LOCATION_RIGHT_SIDE = 16;
+    VEHICLE_AIRBAG_LOCATION_CURTAIN = 32;
+  }
+
+  VehicleAirbagLocation value = 1;
+}
+
+// VHAL Property: SEAT_CUSHION_SIDE_SUPPORT_POS
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L4036](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=4036)
+message SeatCushionSideSupportPos {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_CUSHION_SIDE_SUPPORT_MOVE
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L4076](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=4076)
+message SeatCushionSideSupportMove {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_LUMBAR_VERTICAL_POS
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L4111](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=4111)
+message SeatLumbarVerticalPos {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_LUMBAR_VERTICAL_MOVE
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L4149](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=4149)
+message SeatLumbarVerticalMove {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_WALK_IN_POS
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L4187](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=4187)
+message SeatWalkInPos {
+  int32 value = 1;
+}
+
+// VHAL Property: SEAT_BELT_PRETENSIONER_DEPLOYED
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// Declaration:
+// [VehicleProperty.aidl#L4206](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=4206)
+message SeatBeltPretensionerDeployed {
+  bool value = 1;
+}
+
+// VHAL Property: SEAT_OCCUPANCY
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_supported_values_list
+// Declaration:
+// [VehicleProperty.aidl#L4227](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=4227)
+message SeatOccupancy {
+  // VHAL Enum: VehicleSeatOccupancyState
+  // Declaration:
+  // [VehicleSeatOccupancyState.aidl](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleSeatOccupancyState.aidl)
+  enum VehicleSeatOccupancyState {
+    VEHICLE_SEAT_OCCUPANCY_STATE_UNKNOWN = 0;
+    VEHICLE_SEAT_OCCUPANCY_STATE_VACANT = 1;
+    VEHICLE_SEAT_OCCUPANCY_STATE_OCCUPIED = 2;
+  }
+
+  VehicleSeatOccupancyState value = 1;
+}
+
+// VHAL Property: WINDOW_POS
+// Group: SYSTEM
+// Area: WINDOW
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L4276](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=4276)
+message WindowPos {
+  int32 value = 1;
+}
+
+// VHAL Property: WINDOW_MOVE
+// Group: SYSTEM
+// Area: WINDOW
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L4330](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=4330)
+message WindowMove {
+  int32 value = 1;
+}
+
+// VHAL Property: WINDOW_LOCK
+// Group: SYSTEM
+// Area: WINDOW
+// @change_mode: ON_CHANGE
+// @access: READ
+// Declaration:
+// [VehicleProperty.aidl#L4345](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=4345)
+message WindowLock {
+  bool value = 1;
+}
+
+// VHAL Property: GLOVE_BOX_DOOR_POS
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_min_max_supported_value
+// Declaration:
+// [VehicleProperty.aidl#L4672](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=4672)
+message GloveBoxDoorPos {
+  int32 value = 1;
+}
+
+// VHAL Property: GLOVE_BOX_LOCKED
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: ON_CHANGE
+// @access: READ
+// Declaration:
+// [VehicleProperty.aidl#L4692](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=4692)
+message GloveBoxLocked {
+  bool value = 1;
+}
+
+// VHAL Property: CABIN_LIGHTS_STATE
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_supported_values_list
+// Declaration:
+// [VehicleProperty.aidl#L5258](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=5258)
+message CabinLightsState {
+  // VHAL Enum: VehicleLightState
+  // Declaration:
+  // [VehicleLightState.aidl](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleLightState.aidl)
+  enum VehicleLightState {
+    VEHICLE_LIGHT_STATE_OFF = 0;
+    VEHICLE_LIGHT_STATE_ON = 1;
+    VEHICLE_LIGHT_STATE_DAYTIME_RUNNING = 2;
+  }
+
+  VehicleLightState value = 1;
+}
+
+// VHAL Property: CABIN_LIGHTS_SWITCH
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_supported_values_list
+// Declaration:
+// [VehicleProperty.aidl#L5285](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=5285)
+message CabinLightsSwitch {
+  // VHAL Enum: VehicleLightSwitch
+  // Declaration:
+  // [VehicleLightSwitch.aidl](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleLightSwitch.aidl)
+  enum VehicleLightSwitch {
+    VEHICLE_LIGHT_SWITCH_OFF = 0;
+    VEHICLE_LIGHT_SWITCH_ON = 1;
+    VEHICLE_LIGHT_SWITCH_DAYTIME_RUNNING = 2;
+    VEHICLE_LIGHT_SWITCH_AUTOMATIC = 256;
+  }
+
+  VehicleLightSwitch value = 1;
+}
