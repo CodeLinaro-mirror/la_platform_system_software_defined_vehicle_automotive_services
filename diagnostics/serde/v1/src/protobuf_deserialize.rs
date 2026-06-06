@@ -1,4 +1,18 @@
-// Copyright 2024 Google LLC
+/*
+ * Copyright (C) 2026 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 use crate::enum_options::EnumOptions;
 use crate::field_options::FieldOptions;
 use crate::integer_utils;
@@ -165,16 +179,20 @@ impl<'de> DeserializeSeed<'de> for FieldDeserializeSeed<'_> {
                 let mut repeated_field = self.descriptor.mut_repeated(&mut **self.message);
 
                 for _ in 0..count {
-                    if let Some(element_value) = seq.next_element_seed(
-                        ValueDeserializeSeed::new(self.descriptor, &self.runtime_type),
-                    )? {
-                        repeated_field.push(element_value);
-                    } else {
-                        return Err(A::Error::custom(format!(
-                            "Fixed-size repeated field size mismatch: expected {}, actual {}",
-                            count,
-                            repeated_field.len()
-                        )));
+                    match seq.next_element_seed(ValueDeserializeSeed::new(
+                        self.descriptor,
+                        &self.runtime_type,
+                    ))? {
+                        Some(element_value) => {
+                            repeated_field.push(element_value);
+                        }
+                        _ => {
+                            return Err(A::Error::custom(format!(
+                                "Fixed-size repeated field size mismatch: expected {}, actual {}",
+                                count,
+                                repeated_field.len()
+                            )));
+                        }
                     }
                 }
 
@@ -783,7 +801,7 @@ impl<'de> DeserializeSeed<'de> for ValueDeserializeSeed<'_> {
 #[cfg(test)]
 mod tests {
     use crate::protobuf_deserialize::MessageDeserializeSeed;
-    use crate::translator::runtime_message_descriptor::get_file_descriptor;
+    use crate::runtime_message_descriptor::get_file_descriptor;
     use lazy_static::lazy_static;
     use protobuf::reflect::{
         FileDescriptor,
@@ -853,7 +871,7 @@ mod tests {
     /// via `DeserializeSeed` (rather than `Deserialize`).
     #[macro_export]
     macro_rules! prepare_descriptors_and_deserializer {
-        ($proto_file:expr, $message_name:expr, $file_descriptor:ident, $message_descriptor:ident) => {
+        ($proto_file:expr_2021, $message_name:expr_2021, $file_descriptor:ident, $message_descriptor:ident) => {
             // Single instantiation of `FileDescriptor` to ensure both expected and
             // actual deserialized proto messages use the same descriptor instance.
             // This is required for correct equality check.

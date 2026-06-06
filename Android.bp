@@ -1,5 +1,0 @@
-// Copyright 2024 Google LLC
-
-build = [
-    "sdv-binary-pdk.bp",
-]

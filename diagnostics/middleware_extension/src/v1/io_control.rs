@@ -1,17 +1,31 @@
-// Copyright 2024 Google LLC
+/*
+ * Copyright (C) 2026 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 use crate::DiagnosticsResult;
 use diagnostics_v1_api::io_control_service::IoControlResponse;
 use diagnostics_v1_api::response_code::ResponseCode::INCORRECT_MESSAGE_LENGTH_OR_INVALID_FORMAT;
 use diagnostics_v1_api::response_code::ResponseCode::POSITIVE_RESPONSE;
-use protobuf::MessageFull;
+use protobuf::Message;
 
 /// Typed trait that corresponds to IoControl server
 ///
-/// See com.sdv.google.diagnostics.io_control.IoControl service.
+/// See com.android.sdv.diagnostics.io_control.IoControl service.
 #[async_trait::async_trait]
-pub trait IoControlHandler<T: MessageFull>: Send + Sync {
-    /// See com.sdv.google.diagnostics.io_control.IoControl::ReturnControlToEcu.
+pub trait IoControlHandler<T: Message>: Send + Sync {
+    /// See com.android.sdv.diagnostics.io_control.IoControl::ReturnControlToEcu.
     async fn return_control_to_ecu(&self, mask: &[u8]) -> DiagnosticsResult<T>;
 
     /// Untyped version of `return_control_to_ecu`.
@@ -19,7 +33,7 @@ pub trait IoControlHandler<T: MessageFull>: Send + Sync {
         to_io_control_response(self.return_control_to_ecu(mask).await)
     }
 
-    /// See com.sdv.google.diagnostics.io_control.IoControl::ResetToDefault.
+    /// See com.android.sdv.diagnostics.io_control.IoControl::ResetToDefault.
     async fn reset_to_default(&self, mask: &[u8]) -> DiagnosticsResult<T>;
 
     /// Untyped version of `stop`.
@@ -27,7 +41,7 @@ pub trait IoControlHandler<T: MessageFull>: Send + Sync {
         to_io_control_response(self.reset_to_default(mask).await)
     }
 
-    /// See com.sdv.google.diagnostics.io_control.IoControl::FreezeCurrentState.
+    /// See com.android.sdv.diagnostics.io_control.IoControl::FreezeCurrentState.
     async fn freeze_current_state(&self, mask: &[u8]) -> DiagnosticsResult<T>;
 
     /// Untyped version of `request_result`.
@@ -35,7 +49,7 @@ pub trait IoControlHandler<T: MessageFull>: Send + Sync {
         to_io_control_response(self.freeze_current_state(mask).await)
     }
 
-    /// See com.sdv.google.diagnostics.io_control.IoControl::ShortTermAdjustment.
+    /// See com.android.sdv.diagnostics.io_control.IoControl::ShortTermAdjustment.
     async fn short_term_adjustment(&self, adjusted_value: T, mask: &[u8]) -> DiagnosticsResult<T>;
 
     /// Untyped version of `short_term_adjustment`.
@@ -58,7 +72,7 @@ pub trait IoControlHandler<T: MessageFull>: Send + Sync {
     }
 }
 
-fn to_io_control_response<T: MessageFull>(result: DiagnosticsResult<T>) -> IoControlResponse {
+fn to_io_control_response<T: Message>(result: DiagnosticsResult<T>) -> IoControlResponse {
     match result {
         Ok(value) => {
             let value_bytes = value.write_to_bytes();

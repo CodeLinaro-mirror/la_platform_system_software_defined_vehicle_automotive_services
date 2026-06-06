@@ -1,4 +1,18 @@
-// Copyright 2024 Google LLC
+/*
+ * Copyright (C) 2026 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 //! Diagnostics agent implementation.
 use diagnostics_v1_api::event::{EnableCondition, OperationCycle};
@@ -19,9 +33,11 @@ use sdv_comms::rpc::{Client, ClientOptions};
 use sdv_comms::sd::ServiceUnitChangeEvent;
 use sdv_comms::sd::{ServiceDiscoveryManager, ServiceUnitDefinition, UnitType};
 use sdv_comms::ContextRef;
-use sdv_config_provider::{vsidl_provider, vsidl_provider_api::VsidlConfigProviderV1};
-use sdv_dump::DumpBinderConnection;
+use sdv_config_provider::{vsidl_provider, vsidl_provider_api::VsidlConfigProvider};
+use sdv_debug_utils::DebugBinderConnection;
 use sdv_status_rs::{SdvResult, SdvStatus, SdvStatusCode};
+use sdv_uds_comms::doip::listener::DoipListener;
+use sdv_uds_comms::traits::Listener;
 use sdv_uds_serde::{diagnostics_translator::DiagnosticsTranslator, entity_id::*};
 use std::fmt;
 use std::fmt::Display;
@@ -32,7 +48,9 @@ use std::sync::Mutex;
 use std::time::Duration;
 use tracing::Instrument;
 
+mod uds;
 mod unit_types;
+use crate::uds::server::UdsServer;
 use crate::unit_types::*;
 
 use tracing::instrument;
@@ -70,29 +88,37 @@ async fn main() -> anyhow::Result<()> {
     sdv_log::init_logger("sdv_diagnostics_agent")?;
     sdv_tracing::init_tracing();
 
-    let dm = DumpBinderConnection::initialize(DUMP_REPORT_TITLE, BINDER_TAG);
+    let dm = DebugBinderConnection::initialize(DUMP_REPORT_TITLE, BINDER_TAG);
     let dumpsys_logger = Arc::new(Logger::new());
     dm.add_reporter("Log", &dumpsys_logger);
 
-    // Emulate opening external connection
-    create_tcp_connection().await;
-    info!("sdv_diagnostics_agent accepts external connections");
+    let dumpsys_logger_uds_server = dumpsys_logger.clone();
+    let server = UdsServer::new().with_on_listening_callback(move |_addr| {
+        let msg = "sdv_diagnostics_agent accepts external connections";
 
-    dumpsys_logger.add_line("sdv_diagnostics_agent accepts external connections".to_owned());
-    tracing::event!(tracing::Level::DEBUG, "sdv_diagnostics_agent accepts external connections");
+        info!("{msg}");
+        dumpsys_logger_uds_server.add_line(msg.to_owned());
+        tracing::event!(tracing::Level::DEBUG, "{msg}");
+    });
+
+    tokio::spawn(start_uds_server(server.clone()));
+
     sdv_comms::wait_for_agents()
         .unwrap_or_else(|err| panic!("Error waiting for Comms Stack agents: {err}"));
 
     let self_fqin = ServiceFqin::from_str("vm:com.sdv.oem.diagnostics.DiagnosticsAgent/default")?;
     let context: ContextRef = ContextRef::create(self_fqin.clone());
 
-    dm.set_self_fqin(&self_fqin);
+    dm.set_self_fqin(self_fqin.to_string());
 
     let vsidl_provider = Arc::new(vsidl_provider::new_for_diagnostics_agent(context));
 
     info!("sdv_diagnostics_agent VSIDL provider initialized");
     dumpsys_logger.add_line("sdv_diagnostics_agent VSIDL provider initialized".to_owned());
     tracing::event!(tracing::Level::DEBUG, "sdv_diagnostics_agent VSIDL provider initialized");
+
+    let data_item_service = uds::create_data_item_service(context, vsidl_provider.clone());
+    server.set_data_item_service(data_item_service);
 
     dumpsys_logger.add_line("Starting Diagnostics Agent".to_owned());
 
@@ -167,8 +193,8 @@ async fn main() -> anyhow::Result<()> {
 
 async fn listen_to_all_publications_of_type<T: PublicationUnitType>(
     context: ContextRef,
-    vsidl_provider: Arc<dyn VsidlConfigProviderV1>,
-    handler: impl Fn(ServiceUnitDefinition, Arc<dyn VsidlConfigProviderV1>, T::Message, Arc<Logger>)
+    vsidl_provider: Arc<dyn VsidlConfigProvider>,
+    handler: impl Fn(ServiceUnitDefinition, Arc<dyn VsidlConfigProvider>, T::Message, Arc<Logger>)
         + Send
         + Sync
         + Clone
@@ -254,7 +280,7 @@ async fn listen_to_all_publications_of_type<T: PublicationUnitType>(
 
 async fn listen_to_events(
     context: ContextRef,
-    vsidl_provider: Arc<dyn VsidlConfigProviderV1>,
+    vsidl_provider: Arc<dyn VsidlConfigProvider>,
     dumpsys_logger: Arc<Logger>,
 ) {
     dumpsys_logger.add_line("Starting interaction with Events".to_owned());
@@ -269,7 +295,7 @@ async fn listen_to_events(
 
 async fn listen_to_enable_conditions(
     context: ContextRef,
-    vsidl_provider: Arc<dyn VsidlConfigProviderV1>,
+    vsidl_provider: Arc<dyn VsidlConfigProvider>,
     dumpsys_logger: Arc<Logger>,
 ) {
     dumpsys_logger.add_line("Starting interaction with EnableConditions".to_owned());
@@ -284,7 +310,7 @@ async fn listen_to_enable_conditions(
 
 async fn listen_to_operation_cycles(
     context: ContextRef,
-    vsidl_provider: Arc<dyn VsidlConfigProviderV1>,
+    vsidl_provider: Arc<dyn VsidlConfigProvider>,
     dumpsys_logger: Arc<Logger>,
 ) {
     dumpsys_logger.add_line("Starting interaction with OperationCycles".to_owned());
@@ -300,12 +326,12 @@ async fn listen_to_operation_cycles(
 #[instrument(skip_all)]
 async fn read_data_items(
     context: ContextRef,
-    vsidl_provider: Arc<dyn VsidlConfigProviderV1>,
+    vsidl_provider: Arc<dyn VsidlConfigProvider>,
     service_unit: ServiceUnitDefinition,
     dumpsys_logger: Arc<Logger>,
 ) {
     let service_fqin = service_unit.get_service_bundle_identity().get_fqin().clone();
-    let translator = DiagnosticsTranslator::new(vsidl_provider.clone());
+    let translator = DiagnosticsTranslator::new_with_provider(vsidl_provider.clone());
 
     let diagnostics_declaration = vsidl_provider
         .get_diagnostics_declaration(&service_fqin)
@@ -365,7 +391,7 @@ async fn read_data_items(
 }
 
 async fn print_typed_routine_start_response(
-    vsidl_provider: &Arc<dyn VsidlConfigProviderV1>,
+    vsidl_provider: &Arc<dyn VsidlConfigProvider>,
     diag_server_fqin: &ServiceFqin,
     routine_id: &str,
     response: &RoutineControlResponse,
@@ -397,14 +423,14 @@ async fn print_typed_routine_start_response(
 #[instrument(skip_all)]
 async fn start_routines(
     context: ContextRef,
-    vsidl_provider: Arc<dyn VsidlConfigProviderV1>,
+    vsidl_provider: Arc<dyn VsidlConfigProvider>,
     service_unit: ServiceUnitDefinition,
     dumpsys_logger: Arc<Logger>,
 ) {
     let service_fqin = service_unit.get_service_bundle_identity().get_fqin().clone();
     let diagnostics_declaration =
         vsidl_provider.get_diagnostics_declaration(&service_fqin).await.unwrap_or_default();
-    let translator = DiagnosticsTranslator::new(vsidl_provider.clone());
+    let translator = DiagnosticsTranslator::new_with_provider(vsidl_provider.clone());
 
     dumpsys_logger.add_line(format!(
         "RoutinControls diagnostics declaration of a {} : {:#?}",
@@ -427,7 +453,7 @@ async fn start_routines(
         };
 
         print_typed_routine_start_response(
-            &vsidl_provider,
+            &vsidl_provider.clone(),
             &service_fqin,
             &routine.id,
             &response,
@@ -464,14 +490,14 @@ async fn start_routines(
 #[instrument(skip_all)]
 async fn freeze_current_state(
     context: ContextRef,
-    vsidl_provider: Arc<dyn VsidlConfigProviderV1>,
+    vsidl_provider: Arc<dyn VsidlConfigProvider>,
     service_unit: ServiceUnitDefinition,
     dumpsys_logger: Arc<Logger>,
 ) {
     let service_fqin = service_unit.get_service_bundle_identity().get_fqin().clone();
     let diagnostics_declaration =
         vsidl_provider.get_diagnostics_declaration(&service_fqin).await.unwrap_or_default();
-    let translator = DiagnosticsTranslator::new(vsidl_provider.clone());
+    let translator = DiagnosticsTranslator::new_with_provider(vsidl_provider.clone());
 
     dumpsys_logger.add_line(format!(
         "IoControls diagnostics declaration of a {} : {:#?}",
@@ -518,7 +544,7 @@ async fn freeze_current_state(
 #[instrument(skip_all)]
 async fn update_faults_status(
     context: ContextRef,
-    vsidl_provider: Arc<dyn VsidlConfigProviderV1>,
+    vsidl_provider: Arc<dyn VsidlConfigProvider>,
     service_unit: ServiceUnitDefinition,
     dumpsys_logger: Arc<Logger>,
 ) {
@@ -554,7 +580,7 @@ async fn update_faults_status(
 #[instrument(skip_all)]
 fn handle_event(
     service_unit: ServiceUnitDefinition,
-    vsidl_provider: Arc<dyn VsidlConfigProviderV1>,
+    vsidl_provider: Arc<dyn VsidlConfigProvider>,
     event: Event,
     dumpsys_logger: Arc<Logger>,
 ) {
@@ -565,7 +591,7 @@ fn handle_event(
 
         let unit_name = service_unit.get_unit_identifier().get_unit_name().to_string();
 
-        let translator = DiagnosticsTranslator::new(vsidl_provider.clone());
+        let translator = DiagnosticsTranslator::new_with_provider(vsidl_provider.clone());
 
         let service_fqin = service_unit.get_service_bundle_identity().get_fqin().clone();
         let diagnostics_declaration =
@@ -597,7 +623,7 @@ fn handle_event(
 #[instrument(skip_all)]
 fn handle_enable_condition(
     _service_unit: ServiceUnitDefinition,
-    _vsidl_provider: Arc<dyn VsidlConfigProviderV1>,
+    _vsidl_provider: Arc<dyn VsidlConfigProvider>,
     enable_condition: EnableCondition,
     dumpsys_logger: Arc<Logger>,
 ) {
@@ -606,7 +632,7 @@ fn handle_enable_condition(
 
 fn handle_operation_cycle(
     _service_unit: ServiceUnitDefinition,
-    _vsidl_provider: Arc<dyn VsidlConfigProviderV1>,
+    _vsidl_provider: Arc<dyn VsidlConfigProvider>,
     operation_cycle: OperationCycle,
     dumpsys_logger: Arc<Logger>,
 ) {
@@ -615,7 +641,7 @@ fn handle_operation_cycle(
 
 async fn data_item_interaction(
     context: ContextRef,
-    vsidl_provider: Arc<dyn VsidlConfigProviderV1>,
+    vsidl_provider: Arc<dyn VsidlConfigProvider>,
     dumpsys_logger: Arc<Logger>,
 ) {
     dumpsys_logger.add_line("Starting interaction with DataItems".to_owned());
@@ -642,7 +668,7 @@ async fn data_item_interaction(
 #[instrument(skip_all)]
 async fn io_control_interaction(
     context: ContextRef,
-    vsidl_provider: Arc<dyn VsidlConfigProviderV1>,
+    vsidl_provider: Arc<dyn VsidlConfigProvider>,
     dumpsys_logger: Arc<Logger>,
 ) {
     dumpsys_logger.add_line("Starting interaction with IoControls".to_owned());
@@ -669,7 +695,7 @@ async fn io_control_interaction(
 #[instrument(skip_all)]
 async fn routine_control_interaction(
     context: ContextRef,
-    vsidl_provider: Arc<dyn VsidlConfigProviderV1>,
+    vsidl_provider: Arc<dyn VsidlConfigProvider>,
     dumpsys_logger: Arc<Logger>,
 ) {
     dumpsys_logger.add_line("Starting interaction with RoutineControls".to_owned());
@@ -696,7 +722,7 @@ async fn routine_control_interaction(
 #[instrument(skip_all)]
 async fn fault_listener_interaction(
     context: ContextRef,
-    vsidl_provider: Arc<dyn VsidlConfigProviderV1>,
+    vsidl_provider: Arc<dyn VsidlConfigProvider>,
     dumpsys_logger: Arc<Logger>,
 ) {
     dumpsys_logger.add_line("Starting interaction with FaultListeners".to_owned());
@@ -832,13 +858,25 @@ fn decode_with_len<T: MessageFull>(message_bytes: &[u8]) -> Result<T, protobuf::
     T::parse_from(&mut input_stream)
 }
 
-async fn create_tcp_connection() {
-    let result = tokio::net::TcpListener::bind("127.0.0.1:8080").await;
+#[instrument(skip_all)]
+async fn start_uds_server(server: UdsServer) {
+    const RETRY_DELAY: Duration = Duration::from_millis(10);
+    info!("Starting UDS server...");
 
-    if result.is_err() {
-        tokio::time::sleep(Duration::from_millis(10)).await;
-        debug!("Retry creating TCP connection {result:#?}");
-        Box::pin(create_tcp_connection()).await;
+    loop {
+        let config = uds::create_doip_config();
+        let listener = DoipListener::new(config, server.clone());
+
+        match listener.start().await {
+            Ok(_) => {
+                info!("UDS Server finished running.");
+                break;
+            }
+            Err(e) => {
+                debug!("UDS Server failed to start - retrying in {RETRY_DELAY:?}. Error: {e:#?}");
+                tokio::time::sleep(RETRY_DELAY).await;
+            }
+        }
     }
 }
 

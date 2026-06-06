@@ -1,4 +1,18 @@
-// Copyright 2024 Google LLC
+/*
+ * Copyright (C) 2026 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 use diagnostics_v1_api::event::{self, Event, Status};
 use protobuf::Message;
@@ -24,9 +38,11 @@ impl<M: Message> EventPublisher<M> {
         data_size: u32,
         comms: Arc<dyn Communicate>,
         publication_name: String,
+        topic: String,
     ) -> SdvResult<Self> {
         let options = EventPublisherOptions::builder()
             .publication_name(publication_name)
+            .topic(topic)
             .data_size(data_size)
             .build()?;
 
@@ -42,9 +58,10 @@ impl<M: Message> EventPublisher<M> {
             .create_publish(
                 &PublisherAttributes::builder()
                     .publication_name(options.get_publication_name())
+                    .topic_name(options.get_topic())
                     .type_name(
                         TypeName::builder()
-                            .package_name("com.sdv.google.diagnostics")
+                            .package_name("com.android.sdv.diagnostics")
                             .bundle_name("DiagnosticsManager")
                             .type_name("event.Event")
                             .build()?,
@@ -90,6 +107,8 @@ impl<M: Message> EventPublisher<M> {
 pub struct EventPublisherOptions {
     /// publication name
     publication_name: String,
+    /// topic name
+    topic: String,
     /// event data size
     data_size: u32,
     /// true if metadata for message reflection shall be registered
@@ -105,6 +124,11 @@ impl EventPublisherOptions {
     /// publication name
     pub fn get_publication_name(&self) -> &str {
         &self.publication_name
+    }
+
+    /// topic name
+    pub fn get_topic(&self) -> &str {
+        &self.topic
     }
 
     /// event data size
@@ -123,6 +147,8 @@ impl EventPublisherOptions {
 pub struct EventPublisherOptionsBuilder {
     /// publication name
     publication_name: String,
+    /// topic name
+    topic: String,
     /// event data size
     data_size: u32,
     /// true if metadata for message reflection shall be registered
@@ -133,6 +159,12 @@ impl EventPublisherOptionsBuilder {
     /// set publication name
     pub fn publication_name(mut self, publication_name: impl Into<String>) -> Self {
         self.publication_name = publication_name.into();
+        self
+    }
+
+    /// set topic name
+    pub fn topic(mut self, topic: impl Into<String>) -> Self {
+        self.topic = topic.into();
         self
     }
 
@@ -158,6 +190,7 @@ impl EventPublisherOptionsBuilder {
         }
         Ok(EventPublisherOptions {
             publication_name: self.publication_name,
+            topic: self.topic,
             data_size: self.data_size,
             register_reflection_metadata: self.register_reflection_metadata,
         })
@@ -166,7 +199,7 @@ impl EventPublisherOptionsBuilder {
 
 fn event_message_metadata() -> MessageMetadata {
     MessageMetadata {
-        message_full_name: ".com.sdv.google.diagnostics.event.Event".to_string(),
+        message_full_name: ".com.android.sdv.diagnostics.event.Event".to_string(),
         file_descriptors: vec![
             event::file_descriptor().proto().clone(),
             annotations::file_descriptor().proto().clone(),
@@ -179,7 +212,7 @@ fn encode_event_extended_data<M: Message>(data: &M) -> SdvResult<Vec<u8>> {
     data.write_to_bytes().map_err(|_| SdvStatus::new(SdvStatusCode::InvalidArgument))
 }
 
-// Compute size of com.sdv.google.diagnostics.event.Event size, based on exteded data max size.
+// Compute size of com.android.sdv.diagnostics.event.Event size, based on exteded data max size.
 fn compute_event_message_size(extended_data_max_size: u32) -> u32 {
     let mut result = 0;
 
@@ -235,7 +268,8 @@ mod tests {
     use protobuf::reflect::{FileDescriptor, MessageDescriptor};
     use protobuf::EnumOrUnknown;
     use protobuf::MessageDyn;
-    use protobuf::{well_known_types, MessageFull};
+    use protobuf::MessageFull;
+    use protobuf::{well_known_types, Message};
     use sdv_comms::{
         id::ServiceFqin,
         sd::{ServiceDiscoveryManager, UnitNameDiscoveryArgs},
@@ -271,8 +305,13 @@ mod tests {
     #[tokio::test]
     async fn test_new() {
         let comms = LocalComms::default();
-        let event_publisher =
-            EventPublisher::<TestProto>::new(1, Arc::new(comms), "event1".to_string()).await;
+        let event_publisher = EventPublisher::<TestProto>::new(
+            1,
+            Arc::new(comms),
+            "event1".to_string(),
+            "com-android-sdv-diagnosticsevent-event-unique".to_string(),
+        )
+        .await;
 
         assert!(event_publisher.is_ok());
     }
@@ -281,16 +320,20 @@ mod tests {
     async fn test_publish() {
         // GIVEN event publication and subscription
         let comms = Arc::new(LocalComms::default());
-        let event_publisher =
-            EventPublisher::<TestProto>::new(10, comms.clone(), "event1".to_string())
-                .await
-                .unwrap();
+        let event_publisher = EventPublisher::<TestProto>::new(
+            10,
+            comms.clone(),
+            "event1".to_string(),
+            "com-android-sdv-diagnosticsevent-event-unique".to_string(),
+        )
+        .await
+        .unwrap();
 
         let event_publication = comms
             .find_publication(&UnitQuery::Name(
                 UnitName::builder()
                     .vm_name("")
-                    .package_name("com.sdv.oem.sample.diagnostics")
+                    .package_name("com.android.sdv.sample.oem.diagnostics")
                     .bundle_name("DiagnosticsProvider1")
                     .service_unit_name("event1")
                     .build()
@@ -323,6 +366,7 @@ mod tests {
             10,
             comms.clone(),
             "sdv-diagnostics-event-event1".to_string(),
+            "com-android-sdv-diagnosticsevent-event-unique".to_string(),
         )
         .await
         .unwrap();
@@ -331,7 +375,7 @@ mod tests {
             .find_publication(&UnitQuery::Name(
                 UnitName::builder()
                     .vm_name("")
-                    .package_name("com.sdv.oem.sample.diagnostics")
+                    .package_name("com.android.sdv.sample.oem.diagnostics")
                     .bundle_name("DiagnosticsProvider1")
                     .service_unit_name("sdv-diagnostics-event-event1")
                     .build()
@@ -372,6 +416,7 @@ mod tests {
             1,
             comms.clone(),
             "sdv-diagnostics-event-event1".to_string(),
+            "com-android-sdv-diagnosticsevent-event-unique".to_string(),
         )
         .await
         .unwrap();
@@ -418,7 +463,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_event_message_metadata_is_set() {
-        // Note: ACLs for this test are in the respective acl textproto file of the com.sdv.oem.sample.diagnostics apex
+        // Note: ACLs for this test are in the respective acl textproto file of the com.android.sdv.sample.oem.diagnostics apex
         // GIVEN event publication where register_reflection_metadata is true
         const REGISTER_REFLECTION_METADATA: bool = true;
         const USE_NEW_WITH_OPTIONS: bool = true;
@@ -443,7 +488,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_event_message_metadata_is_not_set() {
-        // Note: ACLs for this test are in the respective acl textproto file of the com.sdv.oem.sample.diagnostics apex
+        // Note: ACLs for this test are in the respective acl textproto file of the com.android.sdv.sample.oem.diagnostics apex
         // GIVEN event publication where register_reflection_metadata is false
         const REGISTER_REFLECTION_METADATA: bool = false;
         const USE_NEW_WITH_OPTIONS: bool = true;
@@ -460,7 +505,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_event_message_metadata_is_not_set_for_legacy_ctor() {
-        // Note: ACLs for this test are in the respective acl textproto file of the com.sdv.oem.sample.diagnostics apex
+        // Note: ACLs for this test are in the respective acl textproto file of the com.android.sdv.sample.oem.diagnostics apex
         // GIVEN event publication created with legacy 'new()' ctor
         const REGISTER_REFLECTION_METADATA: bool = true;
         const USE_NEW_WITH_OPTIONS: bool = false;
@@ -484,7 +529,7 @@ mod tests {
         // create event publisher
         let context = ContextRef::create(
             ServiceFqin::from_str(&format!(
-                "vm:com.sdv.oem.sample.diagnostics.SampleBundle/{instance_name}",
+                "vm:com.android.sdv.sample.oem.diagnostics.SampleBundle/{instance_name}",
             ))
             .expect("ContextRef creation failed."),
         );
@@ -496,6 +541,7 @@ mod tests {
                 comms.clone(),
                 &EventPublisherOptions::builder()
                     .publication_name("event")
+                    .topic("com-android-sdv-diagnosticsevent-event-unique")
                     .data_size(10)
                     .register_reflection_metadata(register_reflection_metadata)
                     .build()
@@ -504,13 +550,20 @@ mod tests {
             .await
             .unwrap()
         } else {
-            EventPublisher::<TestProto>::new(10, comms.clone(), "event".to_string()).await.unwrap()
+            EventPublisher::<TestProto>::new(
+                10,
+                comms.clone(),
+                "event".to_string(),
+                "com-android-sdv-diagnosticsevent-event-unique".to_string(),
+            )
+            .await
+            .unwrap()
         };
 
         // discover event publisher service unit
         let sd = ServiceDiscoveryManager::new(context);
         let discovery_args = UnitNameDiscoveryArgs::new_builder()
-            .set_sdv_package_name("com.sdv.oem.sample.diagnostics")
+            .set_sdv_package_name("com.android.sdv.sample.oem.diagnostics")
             .set_service_bundle_name("SampleBundle")
             .set_service_unit_name("event")
             .build()
@@ -560,11 +613,13 @@ mod tests {
     #[test]
     fn test_event_publisher_options_builder() {
         let publication_name = "some-name";
+        let topic = "some-topic";
         let data_size = 18;
         let register_reflection_metadata = true;
 
         // GIVEN publication_name is not set.
         let result = EventPublisherOptions::builder()
+            .topic(topic)
             .data_size(data_size)
             .register_reflection_metadata(register_reflection_metadata)
             .build();
@@ -575,6 +630,7 @@ mod tests {
         // GIVEN all values are valid
         let result = EventPublisherOptions::builder()
             .publication_name(publication_name)
+            .topic(topic)
             .data_size(data_size)
             .register_reflection_metadata(register_reflection_metadata)
             .build();
@@ -582,6 +638,7 @@ mod tests {
         // THEN the correcct attributes are set
         let event_publisher_options = result.unwrap();
         assert_that!(event_publisher_options.get_publication_name(), eq(publication_name));
+        assert_that!(event_publisher_options.get_topic(), eq(topic));
         assert_that!(event_publisher_options.get_data_size(), eq(data_size));
         assert_that!(
             event_publisher_options.register_reflection_metadata(),

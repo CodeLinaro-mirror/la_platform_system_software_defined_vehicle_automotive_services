@@ -1,0 +1,324 @@
+// Copyright (C) 2026 The Android Open Source Project
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// you may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+syntax = "proto3";
+
+package com.android.sdv.standard_signals.vhal;
+
+// VHAL Property: INFO_VIN
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: STATIC
+// @access: READ
+// Declaration:
+// [VehicleProperty.aidl#L103](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=103)
+message InfoVin {
+  string value = 1;
+}
+
+// VHAL Property: INFO_MAKE
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: STATIC
+// @access: READ
+// Declaration:
+// [VehicleProperty.aidl#L114](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=114)
+message InfoMake {
+  string value = 1;
+}
+
+// VHAL Property: INFO_MODEL
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: STATIC
+// @access: READ
+// Declaration:
+// [VehicleProperty.aidl#L125](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=125)
+message InfoModel {
+  string value = 1;
+}
+
+// VHAL Property: INFO_MODEL_YEAR
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: STATIC
+// @access: READ
+// @unit: YEAR
+// Declaration:
+// [VehicleProperty.aidl#L135](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=135)
+message InfoModelYear {
+  int32 value = 1;
+}
+
+// VHAL Property: INFO_FUEL_CAPACITY
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: STATIC
+// @access: READ
+// @unit: MILLILITER
+// Declaration:
+// [VehicleProperty.aidl#L150](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=150)
+message InfoFuelCapacity {
+  float value = 1;
+}
+
+// VHAL Property: INFO_FUEL_TYPE
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: STATIC
+// @access: READ
+// Declaration:
+// [VehicleProperty.aidl#L170](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=170)
+message InfoFuelType {
+  // VHAL Enum: FuelType
+  // Declaration:
+  // [FuelType.aidl](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/FuelType.aidl)
+  enum FuelType {
+    FUEL_TYPE_UNKNOWN = 0;
+    FUEL_TYPE_UNLEADED = 1;
+    FUEL_TYPE_LEADED = 2;
+    FUEL_TYPE_DIESEL_1 = 3;
+    FUEL_TYPE_DIESEL_2 = 4;
+    FUEL_TYPE_BIODIESEL = 5;
+    FUEL_TYPE_E85 = 6;
+    FUEL_TYPE_LPG = 7;
+    FUEL_TYPE_CNG = 8;
+    FUEL_TYPE_LNG = 9;
+    FUEL_TYPE_ELECTRIC = 10;
+    FUEL_TYPE_HYDROGEN = 11;
+    FUEL_TYPE_OTHER = 12;
+  }
+
+  repeated FuelType value = 1;
+}
+
+// VHAL Property: INFO_EV_BATTERY_CAPACITY
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: STATIC
+// @access: READ
+// @unit: WATT_HOUR
+// Declaration:
+// [VehicleProperty.aidl#L186](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=186)
+message InfoEvBatteryCapacity {
+  float value = 1;
+}
+
+// VHAL Property: INFO_EV_CONNECTOR_TYPE
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: STATIC
+// @access: READ
+// Declaration:
+// [VehicleProperty.aidl#L199](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=199)
+message InfoEvConnectorType {
+  // VHAL Enum: EvConnectorType
+  // Declaration:
+  // [EvConnectorType.aidl](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/EvConnectorType.aidl)
+  enum EvConnectorType {
+    option allow_alias = true;
+    EV_CONNECTOR_TYPE_UNKNOWN = 0;
+    EV_CONNECTOR_TYPE_IEC_TYPE_1_AC = 1;
+    EV_CONNECTOR_TYPE_IEC_TYPE_2_AC = 2;
+    EV_CONNECTOR_TYPE_IEC_TYPE_3_AC = 3;
+    EV_CONNECTOR_TYPE_IEC_TYPE_4_DC = 4;
+    EV_CONNECTOR_TYPE_IEC_TYPE_1_CCS_DC = 5;
+    EV_CONNECTOR_TYPE_IEC_TYPE_2_CCS_DC = 6;
+    EV_CONNECTOR_TYPE_TESLA_ROADSTER = 7;
+    EV_CONNECTOR_TYPE_TESLA_HPWC = 8;
+    EV_CONNECTOR_TYPE_TESLA_SUPERCHARGER = 9;
+    EV_CONNECTOR_TYPE_GBT_AC = 10;
+    EV_CONNECTOR_TYPE_GBT_DC = 11;
+    EV_CONNECTOR_TYPE_SAE_J3400_AC = 8;
+    EV_CONNECTOR_TYPE_SAE_J3400_DC = 9;
+    EV_CONNECTOR_TYPE_OTHER = 101;
+  }
+
+  repeated EvConnectorType value = 1;
+}
+
+// VHAL Property: INFO_FUEL_DOOR_LOCATION
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: STATIC
+// @access: READ
+// Declaration:
+// [VehicleProperty.aidl#L214](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=214)
+message InfoFuelDoorLocation {
+  // VHAL Enum: PortLocationType
+  // Declaration:
+  // [PortLocationType.aidl](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/PortLocationType.aidl)
+  enum PortLocationType {
+    PORT_LOCATION_TYPE_UNKNOWN = 0;
+    PORT_LOCATION_TYPE_FRONT_LEFT = 1;
+    PORT_LOCATION_TYPE_FRONT_RIGHT = 2;
+    PORT_LOCATION_TYPE_REAR_RIGHT = 3;
+    PORT_LOCATION_TYPE_REAR_LEFT = 4;
+    PORT_LOCATION_TYPE_FRONT = 5;
+    PORT_LOCATION_TYPE_REAR = 6;
+  }
+
+  PortLocationType value = 1;
+}
+
+// VHAL Property: INFO_EV_PORT_LOCATION
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: STATIC
+// @access: READ
+// Declaration:
+// [VehicleProperty.aidl#L229](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=229)
+message InfoEvPortLocation {
+  // VHAL Enum: PortLocationType
+  // Declaration:
+  // [PortLocationType.aidl](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/PortLocationType.aidl)
+  enum PortLocationType {
+    PORT_LOCATION_TYPE_UNKNOWN = 0;
+    PORT_LOCATION_TYPE_FRONT_LEFT = 1;
+    PORT_LOCATION_TYPE_FRONT_RIGHT = 2;
+    PORT_LOCATION_TYPE_REAR_RIGHT = 3;
+    PORT_LOCATION_TYPE_REAR_LEFT = 4;
+    PORT_LOCATION_TYPE_FRONT = 5;
+    PORT_LOCATION_TYPE_REAR = 6;
+  }
+
+  PortLocationType value = 1;
+}
+
+// VHAL Property: INFO_DRIVER_SEAT
+// Group: SYSTEM
+// Area: SEAT
+// @change_mode: STATIC
+// @access: READ
+// Declaration:
+// [VehicleProperty.aidl#L240](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=240)
+message InfoDriverSeat {
+  // VHAL Enum: VehicleAreaSeat
+  // Declaration:
+  // [VehicleAreaSeat.aidl](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleAreaSeat.aidl)
+  enum VehicleAreaSeat {
+    VEHICLE_AREA_SEAT_UNKNOWN = 0;
+    VEHICLE_AREA_SEAT_ROW_1_LEFT = 1;
+    VEHICLE_AREA_SEAT_ROW_1_CENTER = 2;
+    VEHICLE_AREA_SEAT_ROW_1_RIGHT = 4;
+    VEHICLE_AREA_SEAT_ROW_2_LEFT = 16;
+    VEHICLE_AREA_SEAT_ROW_2_CENTER = 32;
+    VEHICLE_AREA_SEAT_ROW_2_RIGHT = 64;
+    VEHICLE_AREA_SEAT_ROW_3_LEFT = 256;
+    VEHICLE_AREA_SEAT_ROW_3_CENTER = 512;
+    VEHICLE_AREA_SEAT_ROW_3_RIGHT = 1024;
+  }
+
+  VehicleAreaSeat value = 1;
+}
+
+// VHAL Property: INFO_EXTERIOR_DIMENSIONS
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: STATIC
+// @access: READ
+// @unit: MILLIMETER
+// Declaration:
+// [VehicleProperty.aidl#L259](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=259)
+message InfoExteriorDimensions {
+  repeated int32 value = 1;
+}
+
+// VHAL Property: INFO_MULTI_EV_PORT_LOCATIONS
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: STATIC
+// @access: READ
+// Declaration:
+// [VehicleProperty.aidl#L278](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=278)
+message InfoMultiEvPortLocations {
+  // VHAL Enum: PortLocationType
+  // Declaration:
+  // [PortLocationType.aidl](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/PortLocationType.aidl)
+  enum PortLocationType {
+    PORT_LOCATION_TYPE_UNKNOWN = 0;
+    PORT_LOCATION_TYPE_FRONT_LEFT = 1;
+    PORT_LOCATION_TYPE_FRONT_RIGHT = 2;
+    PORT_LOCATION_TYPE_REAR_RIGHT = 3;
+    PORT_LOCATION_TYPE_REAR_LEFT = 4;
+    PORT_LOCATION_TYPE_FRONT = 5;
+    PORT_LOCATION_TYPE_REAR = 6;
+  }
+
+  repeated PortLocationType value = 1;
+}
+
+// VHAL Property: INFO_MODEL_TRIM
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: STATIC
+// @access: READ
+// Declaration:
+// [VehicleProperty.aidl#L295](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=295)
+message InfoModelTrim {
+  string value = 1;
+}
+
+// VHAL Property: INFO_VEHICLE_SIZE_CLASS
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: STATIC
+// @access: READ
+// Declaration:
+// [VehicleProperty.aidl#L317](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=317)
+message InfoVehicleSizeClass {
+  // VHAL Enum: VehicleSizeClass
+  // Declaration:
+  // [VehicleSizeClass.aidl](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleSizeClass.aidl)
+  enum VehicleSizeClass {
+    VEHICLE_SIZE_CLASS_UNSPECIFIED = 0;
+    VEHICLE_SIZE_CLASS_EPA_TWO_SEATER = 256;
+    VEHICLE_SIZE_CLASS_EPA_MINICOMPACT = 257;
+    VEHICLE_SIZE_CLASS_EPA_SUBCOMPACT = 258;
+    VEHICLE_SIZE_CLASS_EPA_COMPACT = 259;
+    VEHICLE_SIZE_CLASS_EPA_MIDSIZE = 260;
+    VEHICLE_SIZE_CLASS_EPA_LARGE = 261;
+    VEHICLE_SIZE_CLASS_EPA_SMALL_STATION_WAGON = 262;
+    VEHICLE_SIZE_CLASS_EPA_MIDSIZE_STATION_WAGON = 263;
+    VEHICLE_SIZE_CLASS_EPA_LARGE_STATION_WAGON = 264;
+    VEHICLE_SIZE_CLASS_EPA_SMALL_PICKUP_TRUCK = 265;
+    VEHICLE_SIZE_CLASS_EPA_STANDARD_PICKUP_TRUCK = 266;
+    VEHICLE_SIZE_CLASS_EPA_VAN = 267;
+    VEHICLE_SIZE_CLASS_EPA_MINIVAN = 268;
+    VEHICLE_SIZE_CLASS_EPA_SMALL_SUV = 269;
+    VEHICLE_SIZE_CLASS_EPA_STANDARD_SUV = 270;
+    VEHICLE_SIZE_CLASS_EU_A_SEGMENT = 512;
+    VEHICLE_SIZE_CLASS_EU_B_SEGMENT = 513;
+    VEHICLE_SIZE_CLASS_EU_C_SEGMENT = 514;
+    VEHICLE_SIZE_CLASS_EU_D_SEGMENT = 515;
+    VEHICLE_SIZE_CLASS_EU_E_SEGMENT = 516;
+    VEHICLE_SIZE_CLASS_EU_F_SEGMENT = 517;
+    VEHICLE_SIZE_CLASS_EU_J_SEGMENT = 518;
+    VEHICLE_SIZE_CLASS_EU_M_SEGMENT = 519;
+    VEHICLE_SIZE_CLASS_EU_S_SEGMENT = 520;
+    VEHICLE_SIZE_CLASS_JPN_KEI = 768;
+    VEHICLE_SIZE_CLASS_JPN_SMALL_SIZE = 769;
+    VEHICLE_SIZE_CLASS_JPN_NORMAL_SIZE = 770;
+    VEHICLE_SIZE_CLASS_US_GVWR_CLASS_1_CV = 1024;
+    VEHICLE_SIZE_CLASS_US_GVWR_CLASS_2_CV = 1025;
+    VEHICLE_SIZE_CLASS_US_GVWR_CLASS_3_CV = 1026;
+    VEHICLE_SIZE_CLASS_US_GVWR_CLASS_4_CV = 1027;
+    VEHICLE_SIZE_CLASS_US_GVWR_CLASS_5_CV = 1028;
+    VEHICLE_SIZE_CLASS_US_GVWR_CLASS_6_CV = 1029;
+    VEHICLE_SIZE_CLASS_US_GVWR_CLASS_7_CV = 1030;
+    VEHICLE_SIZE_CLASS_US_GVWR_CLASS_8_CV = 1031;
+  }
+
+  repeated VehicleSizeClass value = 1;
+}

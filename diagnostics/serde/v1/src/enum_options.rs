@@ -1,4 +1,18 @@
-// Copyright 2024 Google LLC
+/*
+ * Copyright (C) 2026 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 use protobuf::reflect::EnumDescriptor;
 use protobuf::UnknownValueRef::{self, Varint};
 use vsidl_v1::diagnostics::ByteSize;
@@ -21,13 +35,16 @@ fn get_varint_option(enum_descriptor: &EnumDescriptor, option_id: u32) -> Option
 }
 
 /// Helper function for retrieving option value as an `UnknownValueRef`.
-fn get_option_by_id(enum_descriptor: &EnumDescriptor, option_id: u32) -> Option<UnknownValueRef> {
+fn get_option_by_id(
+    enum_descriptor: &EnumDescriptor,
+    option_id: u32,
+) -> Option<UnknownValueRef<'_>> {
     enum_descriptor.proto().options.special_fields.unknown_fields().get(option_id)
 }
 
 impl EnumOptions for EnumDescriptor {
     fn enum_byte_size(&self) -> Option<ByteSize> {
-        // id of com.sdv.google.diagnostics.v1.enum_type_size field option
+        // id of com.android.sdv.diagnostics.v1.enum_type_size field option
         const ENUM_BYTE_SIZE: u32 = 50200;
 
         // convert raw int value to enum value

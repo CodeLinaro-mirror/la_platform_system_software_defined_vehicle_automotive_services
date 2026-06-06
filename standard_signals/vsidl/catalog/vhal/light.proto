@@ -1,0 +1,251 @@
+// Copyright (C) 2026 The Android Open Source Project
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// you may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+syntax = "proto3";
+
+package com.android.sdv.standard_signals.vhal;
+
+// VHAL Property: TURN_SIGNAL_STATE
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: ON_CHANGE
+// @access: READ
+// Declaration:
+// [VehicleProperty.aidl#L1053](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=1053)
+message TurnSignalState {
+  // VHAL Enum: VehicleTurnSignal
+  // Declaration:
+  // [VehicleTurnSignal.aidl](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleTurnSignal.aidl)
+  enum VehicleTurnSignal {
+    VEHICLE_TURN_SIGNAL_NONE = 0;
+    VEHICLE_TURN_SIGNAL_RIGHT = 1;
+    VEHICLE_TURN_SIGNAL_LEFT = 2;
+  }
+
+  VehicleTurnSignal value = 1;
+}
+
+// VHAL Property: TURN_SIGNAL_LIGHT_STATE
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_supported_values_list
+// Declaration:
+// [VehicleProperty.aidl#L1209](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=1209)
+message TurnSignalLightState {
+  // VHAL Enum: VehicleTurnSignal
+  // Declaration:
+  // [VehicleTurnSignal.aidl](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleTurnSignal.aidl)
+  enum VehicleTurnSignal {
+    VEHICLE_TURN_SIGNAL_NONE = 0;
+    VEHICLE_TURN_SIGNAL_RIGHT = 1;
+    VEHICLE_TURN_SIGNAL_LEFT = 2;
+  }
+
+  VehicleTurnSignal value = 1;
+}
+
+// VHAL Property: TURN_SIGNAL_SWITCH
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_supported_values_list
+// Declaration:
+// [VehicleProperty.aidl#L1239](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=1239)
+message TurnSignalSwitch {
+  // VHAL Enum: VehicleTurnSignal
+  // Declaration:
+  // [VehicleTurnSignal.aidl](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleTurnSignal.aidl)
+  enum VehicleTurnSignal {
+    VEHICLE_TURN_SIGNAL_NONE = 0;
+    VEHICLE_TURN_SIGNAL_RIGHT = 1;
+    VEHICLE_TURN_SIGNAL_LEFT = 2;
+  }
+
+  VehicleTurnSignal value = 1;
+}
+
+// VHAL Property: HEADLIGHTS_STATE
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_supported_values_list
+// Declaration:
+// [VehicleProperty.aidl#L5050](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=5050)
+message HeadlightsState {
+  // VHAL Enum: VehicleLightState
+  // Declaration:
+  // [VehicleLightState.aidl](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleLightState.aidl)
+  enum VehicleLightState {
+    VEHICLE_LIGHT_STATE_OFF = 0;
+    VEHICLE_LIGHT_STATE_ON = 1;
+    VEHICLE_LIGHT_STATE_DAYTIME_RUNNING = 2;
+  }
+
+  VehicleLightState value = 1;
+}
+
+// VHAL Property: HIGH_BEAM_LIGHTS_STATE
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_supported_values_list
+// Declaration:
+// [VehicleProperty.aidl#L5070](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=5070)
+message HighBeamLightsState {
+  // VHAL Enum: VehicleLightState
+  // Declaration:
+  // [VehicleLightState.aidl](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleLightState.aidl)
+  enum VehicleLightState {
+    VEHICLE_LIGHT_STATE_OFF = 0;
+    VEHICLE_LIGHT_STATE_ON = 1;
+    VEHICLE_LIGHT_STATE_DAYTIME_RUNNING = 2;
+  }
+
+  VehicleLightState value = 1;
+}
+
+// VHAL Property: FOG_LIGHTS_STATE
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_supported_values_list
+// Declaration:
+// [VehicleProperty.aidl#L5106](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=5106)
+message FogLightsState {
+  // VHAL Enum: VehicleLightState
+  // Declaration:
+  // [VehicleLightState.aidl](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleLightState.aidl)
+  enum VehicleLightState {
+    VEHICLE_LIGHT_STATE_OFF = 0;
+    VEHICLE_LIGHT_STATE_ON = 1;
+    VEHICLE_LIGHT_STATE_DAYTIME_RUNNING = 2;
+  }
+
+  VehicleLightState value = 1;
+}
+
+// VHAL Property: HAZARD_LIGHTS_STATE
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_supported_values_list
+// Declaration:
+// [VehicleProperty.aidl#L5126](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=5126)
+message HazardLightsState {
+  // VHAL Enum: VehicleLightState
+  // Declaration:
+  // [VehicleLightState.aidl](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleLightState.aidl)
+  enum VehicleLightState {
+    VEHICLE_LIGHT_STATE_OFF = 0;
+    VEHICLE_LIGHT_STATE_ON = 1;
+    VEHICLE_LIGHT_STATE_DAYTIME_RUNNING = 2;
+  }
+
+  VehicleLightState value = 1;
+}
+
+// VHAL Property: HEADLIGHTS_SWITCH
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_supported_values_list
+// Declaration:
+// [VehicleProperty.aidl#L5150](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=5150)
+message HeadlightsSwitch {
+  // VHAL Enum: VehicleLightSwitch
+  // Declaration:
+  // [VehicleLightSwitch.aidl](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleLightSwitch.aidl)
+  enum VehicleLightSwitch {
+    VEHICLE_LIGHT_SWITCH_OFF = 0;
+    VEHICLE_LIGHT_SWITCH_ON = 1;
+    VEHICLE_LIGHT_SWITCH_DAYTIME_RUNNING = 2;
+    VEHICLE_LIGHT_SWITCH_AUTOMATIC = 256;
+  }
+
+  VehicleLightSwitch value = 1;
+}
+
+// VHAL Property: HIGH_BEAM_LIGHTS_SWITCH
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_supported_values_list
+// Declaration:
+// [VehicleProperty.aidl#L5174](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=5174)
+message HighBeamLightsSwitch {
+  // VHAL Enum: VehicleLightSwitch
+  // Declaration:
+  // [VehicleLightSwitch.aidl](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleLightSwitch.aidl)
+  enum VehicleLightSwitch {
+    VEHICLE_LIGHT_SWITCH_OFF = 0;
+    VEHICLE_LIGHT_SWITCH_ON = 1;
+    VEHICLE_LIGHT_SWITCH_DAYTIME_RUNNING = 2;
+    VEHICLE_LIGHT_SWITCH_AUTOMATIC = 256;
+  }
+
+  VehicleLightSwitch value = 1;
+}
+
+// VHAL Property: FOG_LIGHTS_SWITCH
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_supported_values_list
+// Declaration:
+// [VehicleProperty.aidl#L5214](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=5214)
+message FogLightsSwitch {
+  // VHAL Enum: VehicleLightSwitch
+  // Declaration:
+  // [VehicleLightSwitch.aidl](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleLightSwitch.aidl)
+  enum VehicleLightSwitch {
+    VEHICLE_LIGHT_SWITCH_OFF = 0;
+    VEHICLE_LIGHT_SWITCH_ON = 1;
+    VEHICLE_LIGHT_SWITCH_DAYTIME_RUNNING = 2;
+    VEHICLE_LIGHT_SWITCH_AUTOMATIC = 256;
+  }
+
+  VehicleLightSwitch value = 1;
+}
+
+// VHAL Property: HAZARD_LIGHTS_SWITCH
+// Group: SYSTEM
+// Area: GLOBAL
+// @change_mode: ON_CHANGE
+// @access: READ
+// @require_supported_values_list
+// Declaration:
+// [VehicleProperty.aidl#L5238](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleProperty.aidl;l=5238)
+message HazardLightsSwitch {
+  // VHAL Enum: VehicleLightSwitch
+  // Declaration:
+  // [VehicleLightSwitch.aidl](https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleLightSwitch.aidl)
+  enum VehicleLightSwitch {
+    VEHICLE_LIGHT_SWITCH_OFF = 0;
+    VEHICLE_LIGHT_SWITCH_ON = 1;
+    VEHICLE_LIGHT_SWITCH_DAYTIME_RUNNING = 2;
+    VEHICLE_LIGHT_SWITCH_AUTOMATIC = 256;
+  }
+
+  VehicleLightSwitch value = 1;
+}

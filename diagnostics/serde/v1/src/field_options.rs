@@ -1,4 +1,18 @@
-// Copyright 2024 Google LLC
+/*
+ * Copyright (C) 2026 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 use protobuf::reflect::FieldDescriptor;
 use protobuf::Message;
 use protobuf::UnknownValueRef::{self, *};
@@ -52,7 +66,10 @@ fn get_length_delimited_option(
 }
 
 /// Helper function for retrieving option value as an `UnknownValueRef`.
-fn get_option_by_id(field_descriptor: &FieldDescriptor, option_id: u32) -> Option<UnknownValueRef> {
+fn get_option_by_id(
+    field_descriptor: &FieldDescriptor,
+    option_id: u32,
+) -> Option<UnknownValueRef<'_>> {
     field_descriptor.proto().options.special_fields.unknown_fields().get(option_id)
 }
 
@@ -96,7 +113,7 @@ impl FieldOptions for FieldDescriptor {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::translator::runtime_message_descriptor::get_message_descriptor;
+    use crate::runtime_message_descriptor::get_message_descriptor;
 
     #[test]
     fn test_mistyped_option() {
