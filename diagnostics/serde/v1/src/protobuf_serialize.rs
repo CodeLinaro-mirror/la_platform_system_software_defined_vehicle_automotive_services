@@ -390,9 +390,11 @@ impl Serialize for RepeatedValueSerialize<'_> {
 #[cfg(test)]
 mod tests {
     use crate::protobuf_serialize::MessageSerialize;
-    use crate::runtime_message_descriptor::{get_file_descriptor, get_message_descriptor};
-    use protobuf::reflect::{MessageRef, ReflectValueBox::*};
-    use serde_test::{assert_ser_tokens, assert_ser_tokens_error, Token};
+    use crate::runtime_message_descriptor::{
+        get_dyn_message_from_text, get_file_descriptor, get_message_descriptor,
+    };
+    use protobuf::reflect::MessageRef;
+    use serde_test::{Token, assert_ser_tokens, assert_ser_tokens_error};
 
     #[test]
     fn serialize_proto_with_supported_primitive_fields() {
@@ -419,26 +421,22 @@ mod tests {
         );
 
         let message_descriptor = file_descriptor.message_by_full_name(".TestProto").unwrap();
-        let enum_descriptor = file_descriptor.enum_by_full_name(".TestEnum").unwrap();
-        let mut message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let value = match index {
-                0 => I64(-64),
-                1 => I32(-32),
-                2 => U64(64),
-                3 => U32(32),
-                4 => F64(6.4),
-                5 => F32(3.2),
-                6 => Bool(false),
-                7 => Enum(enum_descriptor.clone(), 1),
-                _ => unreachable!(),
-            };
+        let message = get_dyn_message_from_text(
+            &message_descriptor,
+            r#"
+            my_i64: -64
+            my_i32: -32
+            my_u64: 64
+            my_u32: 32
+            my_f64: 6.4
+            my_f32: 3.2
+            my_bool: false
+            my_enum: B
+            "#,
+        );
 
-            field.set_singular_field(&mut *message, value);
-        }
-
-        let message = &MessageRef::new(&*message);
-        let message_serialize = MessageSerialize::new(&message_descriptor, message);
+        let message_ref = MessageRef::new(&*message);
+        let message_serialize = MessageSerialize::new(&message_descriptor, &message_ref);
 
         assert_ser_tokens(
             &message_serialize,
@@ -478,19 +476,16 @@ mod tests {
             ".TestProto",
         );
 
-        let mut message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let value = match index {
-                0 => Bytes(vec![1, 2, 3, 4, 5]),
-                1 => String("hello".to_string()),
-                _ => unreachable!(),
-            };
+        let message = get_dyn_message_from_text(
+            &message_descriptor,
+            r#"
+            my_bytes: "\x01\x02\x03\x04\x05"
+            my_string: "hello"
+            "#,
+        );
 
-            field.set_singular_field(&mut *message, value);
-        }
-
-        let message = &MessageRef::new(&*message);
-        let message_serialize = MessageSerialize::new(&message_descriptor, message);
+        let message_ref = MessageRef::new(&*message);
+        let message_serialize = MessageSerialize::new(&message_descriptor, &message_ref);
 
         assert_ser_tokens(
             &message_serialize,
@@ -520,19 +515,16 @@ mod tests {
             ".TestProto",
         );
 
-        let mut message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let value = match index {
-                0 => Bytes(vec![1, 2, 3]),
-                1 => String("hello❤".to_string()),
-                _ => unreachable!(),
-            };
+        let message = get_dyn_message_from_text(
+            &message_descriptor,
+            r#"
+            my_bytes: "\x01\x02\x03"
+            my_string: "hello\xE2\x9D\xA4"
+            "#,
+        );
 
-            field.set_singular_field(&mut *message, value);
-        }
-
-        let message = &MessageRef::new(&*message);
-        let message_serialize = MessageSerialize::new(&message_descriptor, message);
+        let message_ref = MessageRef::new(&*message);
+        let message_serialize = MessageSerialize::new(&message_descriptor, &message_ref);
 
         assert_ser_tokens(
             &message_serialize,
@@ -576,18 +568,15 @@ mod tests {
             ".TestProto",
         );
 
-        let mut message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let value = match index {
-                0 => String("hello world!".to_string()),
-                _ => unreachable!(),
-            };
+        let message = get_dyn_message_from_text(
+            &message_descriptor,
+            r#"
+            my_string: "hello world!"
+            "#,
+        );
 
-            field.set_singular_field(&mut *message, value);
-        }
-
-        let message = &MessageRef::new(&*message);
-        let message_serialize = MessageSerialize::new(&message_descriptor, message);
+        let message_ref = MessageRef::new(&*message);
+        let message_serialize = MessageSerialize::new(&message_descriptor, &message_ref);
 
         assert_ser_tokens_error(
             &message_serialize,
@@ -614,18 +603,15 @@ mod tests {
             ".TestProto",
         );
 
-        let mut message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let value = match index {
-                0 => Bytes(vec![1, 2, 3, 4, 5, 6]),
-                _ => unreachable!(),
-            };
+        let message = get_dyn_message_from_text(
+            &message_descriptor,
+            r#"
+            my_bytes: "\x01\x02\x03\x04\x05\x06"
+            "#,
+        );
 
-            field.set_singular_field(&mut *message, value);
-        }
-
-        let message = &MessageRef::new(&*message);
-        let message_serialize = MessageSerialize::new(&message_descriptor, message);
+        let message_ref = MessageRef::new(&*message);
+        let message_serialize = MessageSerialize::new(&message_descriptor, &message_ref);
 
         assert_ser_tokens_error(
             &message_serialize,
@@ -652,18 +638,15 @@ mod tests {
             ".TestProto",
         );
 
-        let mut message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let value = match index {
-                0 => Bytes(vec![1, 2, 3, 4, 5, 6]),
-                _ => unreachable!(),
-            };
+        let message = get_dyn_message_from_text(
+            &message_descriptor,
+            r#"
+            my_bytes: "\x01\x02\x03\x04\x05\x06"
+            "#,
+        );
 
-            field.set_singular_field(&mut *message, value);
-        }
-
-        let message = &MessageRef::new(&*message);
-        let message_serialize = MessageSerialize::new(&message_descriptor, message);
+        let message_ref = MessageRef::new(&*message);
+        let message_serialize = MessageSerialize::new(&message_descriptor, &message_ref);
 
         assert_ser_tokens_error(
             &message_serialize,
@@ -698,45 +681,21 @@ mod tests {
         );
 
         let outer_descriptor = file_descriptor.message_by_full_name(".OuterProto").unwrap();
-        let inner_descriptor = file_descriptor.message_by_full_name(".InnerProto").unwrap();
-        let innermost_descriptor = file_descriptor.message_by_full_name(".InnermostProto").unwrap();
+        let outer_message = get_dyn_message_from_text(
+            &outer_descriptor,
+            r#"
+            my_u64: 64
+            my_msg {
+              my_msg {
+                my_f32: 100.32
+              }
+              my_i64: 10064
+            }
+            "#,
+        );
 
-        let mut outer_message = outer_descriptor.new_instance();
-        for (index, field) in outer_descriptor.fields().enumerate() {
-            let value = match index {
-                0 => U64(64),
-                1 => {
-                    let mut inner_message = inner_descriptor.new_instance();
-                    for (index, field) in inner_descriptor.fields().enumerate() {
-                        let value = match index {
-                            1 => I64(10064),
-                            0 => {
-                                let mut innermost_message = innermost_descriptor.new_instance();
-                                for (index, field) in innermost_descriptor.fields().enumerate() {
-                                    let value = match index {
-                                        0 => F32(100.32),
-                                        _ => unreachable!(),
-                                    };
-
-                                    field.set_singular_field(&mut *innermost_message, value);
-                                }
-                                Message(innermost_message)
-                            }
-                            _ => unreachable!(),
-                        };
-
-                        field.set_singular_field(&mut *inner_message, value);
-                    }
-                    Message(inner_message)
-                }
-                _ => unreachable!(),
-            };
-
-            field.set_singular_field(&mut *outer_message, value);
-        }
-
-        let outer_message = &MessageRef::new(&*outer_message);
-        let message_serialize = MessageSerialize::new(&outer_descriptor, outer_message);
+        let message_ref = MessageRef::new(&*outer_message);
+        let message_serialize = MessageSerialize::new(&outer_descriptor, &message_ref);
 
         assert_ser_tokens(
             &message_serialize,
@@ -779,29 +738,18 @@ mod tests {
         );
 
         let message_descriptor = file_descriptor.message_by_full_name(".TestProto").unwrap();
-        let enum_descriptor = file_descriptor.enum_by_full_name(".TestEnum").unwrap();
-        let mut message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let values = match index {
-                0 => {
-                    vec![]
-                }
-                1 => {
-                    vec![Enum(enum_descriptor.clone(), 1)]
-                }
-                2 => {
-                    vec![F64(-6.4), F64(-64.0), F64(-0.001)]
-                }
-                _ => unreachable!(),
-            };
+        let message = get_dyn_message_from_text(
+            &message_descriptor,
+            r#"
+            my_enum: B
+            my_f64: -6.4
+            my_f64: -64.0
+            my_f64: -0.001
+            "#,
+        );
 
-            for value in values {
-                field.mut_repeated(&mut *message).push(value);
-            }
-        }
-
-        let message = &MessageRef::new(&*message);
-        let message_serialize = MessageSerialize::new(&message_descriptor, message);
+        let message_ref = MessageRef::new(&*message);
+        let message_serialize = MessageSerialize::new(&message_descriptor, &message_ref);
 
         assert_ser_tokens(
             &message_serialize,
@@ -836,22 +784,17 @@ mod tests {
         );
 
         let message_descriptor = file_descriptor.message_by_full_name(".TestProto").unwrap();
-        let mut message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let values = match index {
-                0 => {
-                    vec![F64(-6.4), F64(-64.0), F64(-0.001)]
-                }
-                _ => unreachable!(),
-            };
+        let message = get_dyn_message_from_text(
+            &message_descriptor,
+            r#"
+            my_f64: -6.4
+            my_f64: -64.0
+            my_f64: -0.001
+            "#,
+        );
 
-            for value in values {
-                field.mut_repeated(&mut *message).push(value);
-            }
-        }
-
-        let message = &MessageRef::new(&*message);
-        let message_serialize = MessageSerialize::new(&message_descriptor, message);
+        let message_ref = MessageRef::new(&*message);
+        let message_serialize = MessageSerialize::new(&message_descriptor, &message_ref);
 
         assert_ser_tokens(
             &message_serialize,
@@ -881,22 +824,16 @@ mod tests {
             ".TestProto",
         );
 
-        let mut message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let values = match index {
-                0 => {
-                    vec![I64(1), I64(2)]
-                }
-                _ => unreachable!(),
-            };
+        let message = get_dyn_message_from_text(
+            &message_descriptor,
+            r#"
+            my_i64: 1
+            my_i64: 2
+            "#,
+        );
 
-            for value in values {
-                field.mut_repeated(&mut *message).push(value);
-            }
-        }
-
-        let message = &MessageRef::new(&*message);
-        let message_serialize = MessageSerialize::new(&message_descriptor, message);
+        let message_ref = MessageRef::new(&*message);
+        let message_serialize = MessageSerialize::new(&message_descriptor, &message_ref);
 
         assert_ser_tokens_error(
             &message_serialize,
@@ -922,22 +859,16 @@ mod tests {
             ".TestProto",
         );
 
-        let mut message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let values = match index {
-                0 => {
-                    vec![I64(1), I64(2)]
-                }
-                _ => unreachable!(),
-            };
+        let message = get_dyn_message_from_text(
+            &message_descriptor,
+            r#"
+            my_i64: 1
+            my_i64: 2
+            "#,
+        );
 
-            for value in values {
-                field.mut_repeated(&mut *message).push(value);
-            }
-        }
-
-        let message = &MessageRef::new(&*message);
-        let message_serialize = MessageSerialize::new(&message_descriptor, message);
+        let message_ref = MessageRef::new(&*message);
+        let message_serialize = MessageSerialize::new(&message_descriptor, &message_ref);
 
         assert_ser_tokens_error(
             &message_serialize,
@@ -964,20 +895,16 @@ mod tests {
             ".TestProto",
         );
 
-        let mut message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let values = match index {
-                0 => vec![String("hello".to_string()), String("world!".to_string())],
-                _ => unreachable!(),
-            };
+        let message = get_dyn_message_from_text(
+            &message_descriptor,
+            r#"
+            my_string: "hello"
+            my_string: "world!"
+            "#,
+        );
 
-            for value in values {
-                field.mut_repeated(&mut *message).push(value);
-            }
-        }
-
-        let message = &MessageRef::new(&*message);
-        let message_serialize = MessageSerialize::new(&message_descriptor, message);
+        let message_ref = MessageRef::new(&*message);
+        let message_serialize = MessageSerialize::new(&message_descriptor, &message_ref);
 
         assert_ser_tokens(
             &message_serialize,
@@ -1033,23 +960,20 @@ mod tests {
             ".TestProto",
         );
 
-        let mut message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let value = match index {
-                0 => U32(128),
-                1 => U32(1024),
-                2 => U32(16_000_000),
-                3 => I32(-120),
-                4 => I32(-510),
-                5 => I32(-8_388_608),
-                _ => unreachable!(),
-            };
+        let message = get_dyn_message_from_text(
+            &message_descriptor,
+            r#"
+            one_byte_u32: 128
+            two_bytes_u32: 1024
+            three_bytes_u32: 16000000
+            one_byte_i32: -120
+            two_bytes_i32: -510
+            three_bytes_i32: -8388608
+            "#,
+        );
 
-            field.set_singular_field(&mut *message, value);
-        }
-
-        let message = &MessageRef::new(&*message);
-        let message_serialize = MessageSerialize::new(&message_descriptor, message);
+        let message_ref = MessageRef::new(&*message);
+        let message_serialize = MessageSerialize::new(&message_descriptor, &message_ref);
 
         assert_ser_tokens(
             &message_serialize,
@@ -1112,21 +1036,22 @@ mod tests {
             ".TestProto",
         );
 
-        let mut message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let values = match index {
-                0 | 2 | 3 => [F32(20.0132), F32(19.8947)],
-                1 => [F64(0.12345), F64(-0.12345)],
-                _ => unreachable!(),
-            };
+        let message = get_dyn_message_from_text(
+            &message_descriptor,
+            r#"
+            my_fixed_float: 20.0132
+            my_fixed_float: 19.8947
+            my_fixed_double: 0.12345
+            my_fixed_double: -0.12345
+            my_one_byte_fixed_float: 20.0132
+            my_one_byte_fixed_float: 19.8947
+            my_two_byte_fixed_float: 20.0132
+            my_two_byte_fixed_float: 19.8947
+            "#,
+        );
 
-            for value in values {
-                field.mut_repeated(&mut *message).push(value);
-            }
-        }
-
-        let message = &MessageRef::new(&*message);
-        let message_serialize = MessageSerialize::new(&message_descriptor, message);
+        let message_ref = MessageRef::new(&*message);
+        let message_serialize = MessageSerialize::new(&message_descriptor, &message_ref);
 
         assert_ser_tokens(
             &message_serialize,
@@ -1170,18 +1095,15 @@ mod tests {
             ".TestProto",
         );
 
-        let mut message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let value = match index {
-                0 => F32(i32::MAX as f32 + 1.0),
-                _ => unreachable!(),
-            };
+        let message = get_dyn_message_from_text(
+            &message_descriptor,
+            r#"
+            my_fixed_float: 2147483648.0
+            "#,
+        );
 
-            field.set_singular_field(&mut *message, value);
-        }
-
-        let message = &MessageRef::new(&*message);
-        let message_serialize = MessageSerialize::new(&message_descriptor, message);
+        let message_ref = MessageRef::new(&*message);
+        let message_serialize = MessageSerialize::new(&message_descriptor, &message_ref);
 
         assert_ser_tokens_error(
             &message_serialize,
@@ -1207,18 +1129,15 @@ mod tests {
             ".TestProto",
         );
 
-        let mut message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let value = match index {
-                0 => F64(i64::MIN as f64 - 10000.0),
-                _ => unreachable!(),
-            };
+        let message = get_dyn_message_from_text(
+            &message_descriptor,
+            r#"
+            my_fixed_double: -9223372036854785808.0
+            "#,
+        );
 
-            field.set_singular_field(&mut *message, value);
-        }
-
-        let message = &MessageRef::new(&*message);
-        let message_serialize = MessageSerialize::new(&message_descriptor, message);
+        let message_ref = MessageRef::new(&*message);
+        let message_serialize = MessageSerialize::new(&message_descriptor, &message_ref);
 
         assert_ser_tokens_error(
             &message_serialize,
@@ -1261,23 +1180,17 @@ mod tests {
         );
 
         let message_descriptor = file_descriptor.message_by_full_name(".TestProto").unwrap();
-        let enum_descriptor1 = file_descriptor.enum_by_full_name(".TestEnumOne").unwrap();
-        let enum_descriptor2 = file_descriptor.enum_by_full_name(".TestEnumTwo").unwrap();
-        let enum_descriptor3 = file_descriptor.enum_by_full_name(".TestEnumThree").unwrap();
-        let mut message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let value = match index {
-                0 => Enum(enum_descriptor1.clone(), 0),
-                1 => Enum(enum_descriptor2.clone(), 0),
-                2 => Enum(enum_descriptor3.clone(), 0),
-                _ => unreachable!(),
-            };
+        let message = get_dyn_message_from_text(
+            &message_descriptor,
+            r#"
+            my_1_byte_enum: A
+            my_2_byte_enum: A
+            my_3_byte_enum: A
+            "#,
+        );
 
-            field.set_singular_field(&mut *message, value);
-        }
-
-        let message = &MessageRef::new(&*message);
-        let message_serialize = MessageSerialize::new(&message_descriptor, message);
+        let message_ref = MessageRef::new(&*message);
+        let message_serialize = MessageSerialize::new(&message_descriptor, &message_ref);
 
         assert_ser_tokens(
             &message_serialize,
@@ -1335,23 +1248,17 @@ mod tests {
         );
 
         let message_descriptor = file_descriptor.message_by_full_name(".TestProto").unwrap();
-        let enum_descriptor1 = file_descriptor.enum_by_full_name(".TestEnumOne").unwrap();
-        let enum_descriptor2 = file_descriptor.enum_by_full_name(".TestEnumTwo").unwrap();
-        let enum_descriptor3 = file_descriptor.enum_by_full_name(".TestEnumThree").unwrap();
-        let mut message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let value = match index {
-                0 => Enum(enum_descriptor1.clone(), 255),
-                1 => Enum(enum_descriptor2.clone(), 65535),
-                2 => Enum(enum_descriptor3.clone(), 16777215),
-                _ => unreachable!(),
-            };
+        let message = get_dyn_message_from_text(
+            &message_descriptor,
+            r#"
+            my_1_byte_enum: B
+            my_2_byte_enum: B
+            my_3_byte_enum: B
+            "#,
+        );
 
-            field.set_singular_field(&mut *message, value);
-        }
-
-        let message = &MessageRef::new(&*message);
-        let message_serialize = MessageSerialize::new(&message_descriptor, message);
+        let message_ref = MessageRef::new(&*message);
+        let message_serialize = MessageSerialize::new(&message_descriptor, &message_ref);
 
         assert_ser_tokens(
             &message_serialize,

@@ -20,8 +20,8 @@ use crate::uds_deserializer::{UdsDeserializer, UdsDeserializerError};
 use crate::uds_serializer::{UdsSerializer, UdsSerializerError};
 use mockall::automock;
 use protobuf::reflect::{MessageDescriptor, MessageRef};
-use serde::de::DeserializeSeed;
 use serde::Serialize;
+use serde::de::DeserializeSeed;
 use std::sync::Arc;
 
 /// UDS to SDV translator trait.
@@ -131,7 +131,7 @@ pub enum TranslatorError {
 
 #[cfg(test)]
 mod tests {
-    use crate::runtime_message_descriptor::get_message_descriptor;
+    use crate::runtime_message_descriptor::{get_message_bytes_from_text, get_message_descriptor};
     use crate::translator::{Translator, TranslatorError, TranslatorImpl};
     use std::vec::Vec;
 
@@ -205,50 +205,39 @@ mod tests {
             ".TestProto",
         );
 
-        let mut proto_bytes: Vec<u8> = vec![];
-        proto_bytes.push(8); // VARINT field with field number '1'
-        proto_bytes.extend(&[192, 255, 255, 255, 255, 255, 255, 255, 255, 1][..]); // -64
-        proto_bytes.push(16); // VARINT field with field number '2'
-        proto_bytes.extend(&[224, 255, 255, 255, 255, 255, 255, 255, 255, 1][..]); // -32
-        proto_bytes.push(24); // VARINT field with field number '3'
-        proto_bytes.push(64); // +64
-        proto_bytes.push(32); // VARINT field with field number '4'
-        proto_bytes.push(32); // +32
-        proto_bytes.push(41); // I64 field with field number '5'
-        proto_bytes.extend(&6.4f64.to_le_bytes()[..]); // 6.4_f64
-        proto_bytes.push(53); // I32 field with field number '6'
-        proto_bytes.extend(&(-3.2f32).to_le_bytes()[..]);
-        proto_bytes.push(56); // VARINT field with field number '7'
-        proto_bytes.push(1); // false
-        proto_bytes.push(66); // LEN field with field number '8'
-        proto_bytes.push(24); // length of embedded message
-        proto_bytes.extend(&[8, 1, 8, 0, 8, 1, 8, 0, 8, 1][..]); // Repeated field with field number '1' and values
-        proto_bytes.push(18); // LEN field with field number '2'
-        proto_bytes.push(10); // String length == 10
-        proto_bytes.extend(&[104, 101, 108, 108, 111, 0, 0, 0, 0, 0][..]); // String "hello\0\0\0\0\0"
-        proto_bytes.push(24); // VARINT field with field number '3'
-        proto_bytes.push(1); // +1
-        proto_bytes.push(72); // VARINT field with field number '9'
-        proto_bytes.extend(&[136, 255, 255, 255, 255, 255, 255, 255, 255, 1][..]); // -120
-        proto_bytes.push(80); // VARINT field with field number '10'
-        proto_bytes.extend(&[128, 8][..]); // +1024
-        proto_bytes.extend(&[88, 10, 88, 20][..]); // Repeated VARINT field with field number '11'
-        proto_bytes.push(101); // I32 field with field number '12'
-        proto_bytes.extend(&20.101f32.to_le_bytes()[..]);
-        proto_bytes.push(105); // I64 field with field number '13'
-        proto_bytes.extend(&(-0.010100000000000001f64).to_le_bytes()[..]);
-        proto_bytes.push(112); // VARINT field with field number '14'
-        proto_bytes.push(1); // 1 == OneByteEnum::B
-        proto_bytes.push(125); // I32 field with field number '15'
-        proto_bytes.extend(&20.101f32.to_le_bytes()[..]);
-        proto_bytes.extend(&[133, 1][..]); // I32 field with field number '16'
-        proto_bytes.extend(&20.101f32.to_le_bytes()[..]);
-        proto_bytes.extend(&[136, 1][..]); // VARINT field with field number '17'
-        proto_bytes.extend(&[128, 8][..]); // +1024
-        proto_bytes.extend(&[144, 1][..]); // VARINT field with field number '18'
-        proto_bytes.push(32); // +32
-        proto_bytes.extend(&[152, 1][..]); // VARINT field with field number '19'
-        proto_bytes.push(32); // +32
+        let proto_bytes = get_message_bytes_from_text(
+            &message_descriptor,
+            r#"
+            my_i64: -64
+            my_i32: -32
+            my_u64: 64
+            my_u32: 32
+            my_f64: 6.4
+            my_f32: -3.2
+            my_bool: true
+            my_inner_proto {
+              my_fixed_array: true
+              my_fixed_array: false
+              my_fixed_array: true
+              my_fixed_array: false
+              my_fixed_array: true
+              my_fixed_string: "hello\000\000\000\000\000"
+              my_enum: B
+            }
+            my_one_byte_i32: -120
+            my_two_bytes_u32: 1024
+            my_one_byte_u32_array: 10
+            my_one_byte_u32_array: 20
+            my_fixed_f32: 20.101
+            my_fixed_f64: -0.010100000000000001
+            my_one_byte_enum: B
+            my_one_byte_fixed_float: 20.101
+            my_two_byte_fixed_float: 20.101
+            my_skipped_i32: 1024
+            my_three_byte_i32: 32
+            my_three_bytes_u32: 32
+            "#,
+        );
 
         let mut expected_uds_bytes = Vec::<u8>::new();
         expected_uds_bytes.extend((-64i64).to_be_bytes());
@@ -396,48 +385,38 @@ mod tests {
         uds_bytes.extend(&[0, 0, 32][..]);
         uds_bytes.extend(&[0, 0, 32][..]);
 
-        let mut expected_proto_bytes: Vec<u8> = vec![];
-        expected_proto_bytes.push(8u8); // VARINT field with field number '1'
-        expected_proto_bytes.extend(&[192, 255, 255, 255, 255, 255, 255, 255, 255, 1][..]); // -64
-        expected_proto_bytes.push(16u8); // VARINT field with field number '2'
-        expected_proto_bytes.extend(&[224, 255, 255, 255, 255, 255, 255, 255, 255, 1][..]); // -32
-        expected_proto_bytes.push(24u8); // VARINT field with field number '3'
-        expected_proto_bytes.push(64u8); // +64
-        expected_proto_bytes.push(32u8); // VARINT field with field number '4'
-        expected_proto_bytes.push(32u8); // +32
-        expected_proto_bytes.push(41u8); // I64 field with field number '5'
-        expected_proto_bytes.extend(&6.4f64.to_le_bytes()[..]); // 6.4_f64
-        expected_proto_bytes.push(53u8); // I32 field with field number '6'
-        expected_proto_bytes.extend(&(-3.2f32).to_le_bytes()[..]);
-        expected_proto_bytes.push(56u8); // VARINT field with field number '7'
-        expected_proto_bytes.push(1u8); // false
-        expected_proto_bytes.push(66u8); // LEN field with field number '8'
-        expected_proto_bytes.push(24u8); // length of embedded message
-        expected_proto_bytes.extend(&[8, 1, 8, 0, 8, 1, 8, 0, 8, 1][..]); // Repeated field with field number '1' and values
-        expected_proto_bytes.push(18u8); // LEN field with field number '2'
-        expected_proto_bytes.push(10u8); // String length == 10
-        expected_proto_bytes.extend(&[104, 101, 108, 108, 111, 0, 0, 0, 0, 0][..]); // String "hello\0\0\0\0\0"
-        expected_proto_bytes.push(24u8); // VARINT field with field number '3'
-        expected_proto_bytes.push(1u8); // +1
-        expected_proto_bytes.push(72u8); // VARINT field with field number '9'
-        expected_proto_bytes.extend(&[136, 255, 255, 255, 255, 255, 255, 255, 255, 1][..]); // -120
-        expected_proto_bytes.push(80u8); // VARINT field with field number '10'
-        expected_proto_bytes.extend(&[128, 8][..]); // +1024
-        expected_proto_bytes.extend(&[88, 10, 88, 20][..]); // Repeated VARINT field with field number '11'
-        expected_proto_bytes.push(101u8); // I32 field with field number '12'
-        expected_proto_bytes.extend(&20.101f32.to_le_bytes()[..]);
-        expected_proto_bytes.push(105u8); // I64 field with field number '13'
-        expected_proto_bytes.extend(&(-0.010100000000000001f64).to_le_bytes()[..]);
-        expected_proto_bytes.push(112u8); // VARINT field with field number '14'
-        expected_proto_bytes.push(1u8); // 1 == OneByteEnum::B
-        expected_proto_bytes.push(125u8); // I32 field with field number '15'
-        expected_proto_bytes.extend(&20.101f32.to_le_bytes()[..]);
-        expected_proto_bytes.extend(&[133, 1][..]); // I32 field with field number '16'
-        expected_proto_bytes.extend(&20.101f32.to_le_bytes()[..]);
-        expected_proto_bytes.extend(&[144, 1][..]); // VARINT field with field number '18'
-        expected_proto_bytes.push(32u8); // +32
-        expected_proto_bytes.extend(&[152, 1][..]); // VARINT field with field number '19'
-        expected_proto_bytes.push(32u8); // +32
+        let expected_proto_bytes = get_message_bytes_from_text(
+            &message_descriptor,
+            r#"
+            my_i64: -64
+            my_i32: -32
+            my_u64: 64
+            my_u32: 32
+            my_f64: 6.4
+            my_f32: -3.2
+            my_bool: true
+            my_inner_proto {
+              my_fixed_array: true
+              my_fixed_array: false
+              my_fixed_array: true
+              my_fixed_array: false
+              my_fixed_array: true
+              my_fixed_string: "hello\000\000\000\000\000"
+              my_enum: B
+            }
+            my_one_byte_i32: -120
+            my_two_bytes_u32: 1024
+            my_one_byte_u32_array: 10
+            my_one_byte_u32_array: 20
+            my_fixed_f32: 20.101
+            my_fixed_f64: -0.010100000000000001
+            my_one_byte_enum: B
+            my_one_byte_fixed_float: 20.101
+            my_two_byte_fixed_float: 20.101
+            my_three_byte_i32: 32
+            my_three_bytes_u32: 32
+            "#,
+        );
 
         let proto_bytes =
             translator.translate_from_uds_to_protobuf(&uds_bytes, &message_descriptor).unwrap();

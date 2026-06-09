@@ -16,15 +16,15 @@
 use crate::enum_options::EnumOptions;
 use crate::field_options::FieldOptions;
 use crate::integer_utils;
+use protobuf::MessageDyn;
 use protobuf::reflect::{
     EnumDescriptor, FieldDescriptor, MessageDescriptor,
     ReflectValueBox::{self, *},
     RuntimeFieldType::*,
     RuntimeType,
 };
-use protobuf::MessageDyn;
-use serde::de::{DeserializeSeed, Error, SeqAccess, Visitor};
 use serde::Deserializer;
+use serde::de::{DeserializeSeed, Error, SeqAccess, Visitor};
 use std::fmt;
 use vsidl_v1::diagnostics::ByteSize;
 
@@ -801,16 +801,13 @@ impl<'de> DeserializeSeed<'de> for ValueDeserializeSeed<'_> {
 #[cfg(test)]
 mod tests {
     use crate::protobuf_deserialize::MessageDeserializeSeed;
-    use crate::runtime_message_descriptor::get_file_descriptor;
+    use crate::runtime_message_descriptor::{get_dyn_message_from_text, get_file_descriptor};
     use lazy_static::lazy_static;
-    use protobuf::reflect::{
-        FileDescriptor,
-        ReflectValueBox::{self, *},
-    };
     use protobuf::MessageDyn;
+    use protobuf::reflect::FileDescriptor;
     use serde::de::DeserializeSeed;
     use serde::{Deserialize, Deserializer};
-    use serde_test::{assert_de_tokens, assert_de_tokens_error, Token};
+    use serde_test::{Token, assert_de_tokens, assert_de_tokens_error};
 
     // Simple test that avoids using `serde_test` utilities and related workarounds to
     // showcase the usage of `MessageDeserializeSeed`.
@@ -832,21 +829,18 @@ mod tests {
         );
 
         let message_descriptor = file_descriptor.message_by_full_name(".TestProto").unwrap();
-        let mut expected_message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let value = match index {
-                0 => I64(-64),
-                1 => I32(-32),
-                2 => U64(64),
-                3 => U32(32),
-                4 => F64(6.4),
-                5 => F32(3.2),
-                6 => Bool(false),
-                _ => unreachable!(),
-            };
-
-            field.set_singular_field(&mut *expected_message, value);
-        }
+        let expected_message = get_dyn_message_from_text(
+            &message_descriptor,
+            r#"
+            my_i64: -64
+            my_i32: -32
+            my_u64: 64
+            my_u32: 32
+            my_f64: 6.4
+            my_f32: 3.2
+            my_bool: false
+            "#,
+        );
 
         let deserialize_seed = MessageDeserializeSeed::new(&message_descriptor);
         let mut json_deserializer = serde_json::de::Deserializer::from_str(
@@ -908,6 +902,19 @@ mod tests {
                     })
                 }
             }
+
+            impl DeserializeSeedWrapper {
+                #[allow(dead_code)]
+                fn from_text(text: &str) -> Self {
+                    let descriptor = FILE_DESCRIPTOR.message_by_full_name($message_name).unwrap();
+                    Self {
+                        message: $crate::runtime_message_descriptor::get_dyn_message_from_text(
+                            &descriptor,
+                            text,
+                        ),
+                    }
+                }
+            }
         };
     }
 
@@ -934,29 +941,22 @@ mod tests {
             }
             "#,
             ".TestProto",
-            file_descriptor,
-            message_descriptor
+            _file_descriptor,
+            _message_descriptor
         );
 
-        let mut expected_message = message_descriptor.new_instance();
-        let enum_descriptor = file_descriptor.enum_by_full_name(".TestEnum").unwrap();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let value = match index {
-                0 => I64(-64),
-                1 => I32(-32),
-                2 => U64(64),
-                3 => U32(32),
-                4 => F64(6.4),
-                5 => F32(3.2),
-                6 => Bool(false),
-                7 => Enum(enum_descriptor.clone(), 1),
-                _ => unreachable!(),
-            };
-
-            field.set_singular_field(&mut *expected_message, value);
-        }
-
-        let message_deserialize = DeserializeSeedWrapper { message: expected_message };
+        let message_deserialize = DeserializeSeedWrapper::from_text(
+            r#"
+            my_i64: -64
+            my_i32: -32
+            my_u64: 64
+            my_u32: 32
+            my_f64: 6.4
+            my_f32: 3.2
+            my_bool: false
+            my_enum: B
+        "#,
+        );
 
         assert_de_tokens(
             &message_deserialize,
@@ -999,25 +999,19 @@ mod tests {
             "#,
             ".TestProto",
             _file_descriptor,
-            message_descriptor
+            _message_descriptor
         );
 
-        let mut expected_message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let value = match index {
-                0 => Bytes(vec![1, 2]),
-                1 => Bytes(vec![3, 4]),
-                2 => Bytes(vec![5, 6]),
-                3 => String("hello".to_string()),
-                4 => String("world".to_string()),
-                5 => String("!".to_string()),
-                _ => unreachable!(),
-            };
-
-            field.set_singular_field(&mut *expected_message, value);
-        }
-
-        let message_deserialize = DeserializeSeedWrapper { message: expected_message };
+        let message_deserialize = DeserializeSeedWrapper::from_text(
+            r#"
+            my_bytes: "\x01\x02"
+            my_owned_bytes: "\x03\x04"
+            my_borrowed_bytes: "\x05\x06"
+            my_string: "hello"
+            my_owned_string: "world"
+            my_borrowed_string: "!"
+        "#,
+        );
 
         assert_de_tokens(
             &message_deserialize,
@@ -1058,25 +1052,19 @@ mod tests {
             "#,
             ".TestProto",
             _file_descriptor,
-            message_descriptor
+            _message_descriptor
         );
 
-        let mut expected_message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let value = match index {
-                0 => Bytes(vec![1, 2]),
-                1 => Bytes(vec![1, 2, 3, 4]),
-                2 => Bytes(vec![1, 2, 3, 4, 5, 6]),
-                3 => String("hi".to_string()),
-                4 => String("world".to_string()),
-                5 => String("❤".to_string()),
-                _ => unreachable!(),
-            };
-
-            field.set_singular_field(&mut *expected_message, value);
-        }
-
-        let message_deserialize = DeserializeSeedWrapper { message: expected_message };
+        let message_deserialize = DeserializeSeedWrapper::from_text(
+            r#"
+            my_bytes: "\x01\x02"
+            my_owned_bytes: "\x01\x02\x03\x04"
+            my_borrowed_bytes: "\x01\x02\x03\x04\x05\x06"
+            my_string: "hi"
+            my_owned_string: "world"
+            my_borrowed_string: "\xE2\x9D\xA4"
+        "#,
+        );
 
         assert_de_tokens(
             &message_deserialize,
@@ -1273,48 +1261,21 @@ mod tests {
             }
             "#,
             ".OuterProto",
-            file_descriptor,
-            outer_descriptor
+            _file_descriptor,
+            _outer_descriptor
         );
 
-        let inner_descriptor = file_descriptor.message_by_full_name(".InnerProto").unwrap();
-        let innermost_descriptor = file_descriptor.message_by_full_name(".InnermostProto").unwrap();
-
-        let mut expected_message = outer_descriptor.new_instance();
-        for (index, field) in outer_descriptor.fields().enumerate() {
-            let value = match index {
-                0 => U64(64),
-                1 => {
-                    let mut inner_message = inner_descriptor.new_instance();
-                    for (index, field) in inner_descriptor.fields().enumerate() {
-                        let value = match index {
-                            1 => I64(10064),
-                            0 => {
-                                let mut innermost_message = innermost_descriptor.new_instance();
-                                for (index, field) in innermost_descriptor.fields().enumerate() {
-                                    let value = match index {
-                                        0 => F32(100.32),
-                                        _ => unreachable!(),
-                                    };
-
-                                    field.set_singular_field(&mut *innermost_message, value);
-                                }
-                                Message(innermost_message)
-                            }
-                            _ => unreachable!(),
-                        };
-
-                        field.set_singular_field(&mut *inner_message, value);
-                    }
-                    Message(inner_message)
-                }
-                _ => unreachable!(),
-            };
-
-            field.set_singular_field(&mut *expected_message, value);
-        }
-
-        let message_deserialize = DeserializeSeedWrapper { message: expected_message };
+        let message_deserialize = DeserializeSeedWrapper::from_text(
+            r#"
+            my_u64: 64
+            my_msg {
+              my_msg {
+                my_f32: 100.32
+              }
+              my_i64: 10064
+            }
+        "#,
+        );
 
         assert_de_tokens(
             &message_deserialize,
@@ -1467,25 +1428,18 @@ mod tests {
             }
             "#,
             ".TestProto",
-            file_descriptor,
-            message_descriptor
+            _file_descriptor,
+            _message_descriptor
         );
 
-        let enum_descriptor = file_descriptor.enum_by_full_name(".TestEnum").unwrap();
-        let mut expected_message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let value = match index {
-                0 => I32(-32),
-                1 => U32(32),
-                2 => F32(3.2),
-                3 => Enum(enum_descriptor.clone(), 1),
-                _ => unreachable!(),
-            };
-
-            field.set_singular_field(&mut *expected_message, value);
-        }
-
-        let message_deserialize = DeserializeSeedWrapper { message: expected_message };
+        let message_deserialize = DeserializeSeedWrapper::from_text(
+            r#"
+            my_i32: -32
+            my_u32: 32
+            my_f32: 3.2
+            my_enum: B
+        "#,
+        );
 
         assert_de_tokens(
             &message_deserialize,
@@ -1541,21 +1495,15 @@ mod tests {
             "#,
             ".TestProto",
             _file_descriptor,
-            message_descriptor
+            _message_descriptor
         );
 
-        let mut expected_message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let value = match index {
-                0 => F32(f32::INFINITY),
-                1 => F32(f32::NEG_INFINITY),
-                _ => unreachable!(),
-            };
-
-            field.set_singular_field(&mut *expected_message, value);
-        }
-
-        let message_deserialize = DeserializeSeedWrapper { message: expected_message };
+        let message_deserialize = DeserializeSeedWrapper::from_text(
+            r#"
+            my_positive_f32: inf
+            my_negative_f32: -inf
+        "#,
+        );
 
         assert_de_tokens(
             &message_deserialize,
@@ -1584,23 +1532,17 @@ mod tests {
             "#,
             ".TestProto",
             _file_descriptor,
-            message_descriptor
+            _message_descriptor
         );
 
-        let mut expected_message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let value = match index {
-                0 => I32(100),
-                1 => I64(100),
-                2 => I32(100),
-                3 => I64(100),
-                _ => unreachable!(),
-            };
-
-            field.set_singular_field(&mut *expected_message, value);
-        }
-
-        let message_deserialize = DeserializeSeedWrapper { message: expected_message };
+        let message_deserialize = DeserializeSeedWrapper::from_text(
+            r#"
+            my_i32_from_u32: 100
+            my_i64_from_u32: 100
+            my_i32_from_u64: 100
+            my_i64_from_u64: 100
+        "#,
+        );
 
         assert_de_tokens(
             &message_deserialize,
@@ -1633,23 +1575,17 @@ mod tests {
             "#,
             ".TestProto",
             _file_descriptor,
-            message_descriptor
+            _message_descriptor
         );
 
-        let mut expected_message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let value = match index {
-                0 => U32(1000),
-                1 => U64(1000),
-                2 => U32(1000),
-                3 => U64(1000),
-                _ => unreachable!(),
-            };
-
-            field.set_singular_field(&mut *expected_message, value);
-        }
-
-        let message_deserialize = DeserializeSeedWrapper { message: expected_message };
+        let message_deserialize = DeserializeSeedWrapper::from_text(
+            r#"
+            my_u32_from_i32: 1000
+            my_u64_from_i32: 1000
+            my_u32_from_i64: 1000
+            my_u64_from_i64: 1000
+        "#,
+        );
 
         assert_de_tokens(
             &message_deserialize,
@@ -1709,15 +1645,13 @@ mod tests {
         );
 
         let enum_descriptor = file_descriptor.enum_by_full_name(".TestEnum").unwrap();
-        let mut expected_message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let value = match index {
-                0 => Enum(enum_descriptor.clone(), -5),
-                _ => unreachable!(),
-            };
+        let field_descriptor = message_descriptor.field_by_name("my_enum").unwrap();
 
-            field.set_singular_field(&mut *expected_message, value);
-        }
+        let mut expected_message = message_descriptor.new_instance();
+        field_descriptor.set_singular_field(
+            &mut *expected_message,
+            protobuf::reflect::ReflectValueBox::Enum(enum_descriptor, -5),
+        );
 
         let message_deserialize = DeserializeSeedWrapper { message: expected_message };
 
@@ -1777,32 +1711,18 @@ mod tests {
             }
             "#,
             ".TestProto",
-            file_descriptor,
-            message_descriptor
+            _file_descriptor,
+            _message_descriptor
         );
 
-        let enum_descriptor = file_descriptor.enum_by_full_name(".TestEnum").unwrap();
-        let mut expected_message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let values = match index {
-                0 => {
-                    vec![]
-                }
-                1 => {
-                    vec![Enum(enum_descriptor.clone(), 1)]
-                }
-                2 => {
-                    vec![F64(-6.4), F64(-64.0), F64(-0.001)]
-                }
-                _ => unreachable!(),
-            };
-
-            for value in values {
-                field.mut_repeated(&mut *expected_message).push(value);
-            }
-        }
-
-        let message_deserialize = DeserializeSeedWrapper { message: expected_message };
+        let message_deserialize = DeserializeSeedWrapper::from_text(
+            r#"
+            my_enum: B
+            my_f64: -6.4
+            my_f64: -64.0
+            my_f64: -0.001
+        "#,
+        );
 
         assert_de_tokens(
             &message_deserialize,
@@ -1843,32 +1763,20 @@ mod tests {
             }
             "#,
             ".TestProto",
-            file_descriptor,
-            message_descriptor
+            _file_descriptor,
+            _message_descriptor
         );
 
-        let enum_descriptor = file_descriptor.enum_by_full_name(".TestEnum").unwrap();
-        let mut expected_message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let values = match index {
-                0 => {
-                    vec![]
-                }
-                1 => {
-                    vec![Enum(enum_descriptor.clone(), 1), Enum(enum_descriptor.clone(), 2)]
-                }
-                2 => {
-                    vec![F64(-6.4), F64(-64.0), F64(-0.001), F64(0.0)]
-                }
-                _ => unreachable!(),
-            };
-
-            for value in values {
-                field.mut_repeated(&mut *expected_message).push(value);
-            }
-        }
-
-        let message_deserialize = DeserializeSeedWrapper { message: expected_message };
+        let message_deserialize = DeserializeSeedWrapper::from_text(
+            r#"
+            my_enum: B
+            my_enum: C
+            my_f64: -6.4
+            my_f64: -64.0
+            my_f64: -0.001
+            my_f64: 0.0
+        "#,
+        );
 
         assert_de_tokens(
             &message_deserialize,
@@ -2004,26 +1912,20 @@ mod tests {
             "#,
             ".TestProto",
             _file_descriptor,
-            message_descriptor
+            _message_descriptor
         );
 
-        let mut expected_message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let value = match index {
-                0 => U32(128),
-                1 => U32(1024),
-                2 => U32(16_000_000),
-                3 => I32(-120),
-                4 => I32(-510),
-                5 => I32(-8_388_608),
-                6 => I32(8_388_607),
-                _ => unreachable!(),
-            };
-
-            field.set_singular_field(&mut *expected_message, value);
-        }
-
-        let message_deserialize = DeserializeSeedWrapper { message: expected_message };
+        let message_deserialize = DeserializeSeedWrapper::from_text(
+            r#"
+            one_byte_u32: 128
+            two_bytes_u32: 1024
+            three_bytes_u32: 16000000
+            one_byte_i32: -120
+            two_bytes_i32: -510
+            three_bytes_i32_negative: -8388608
+            three_bytes_i32: 8388607
+        "#,
+        );
 
         assert_de_tokens(
             &message_deserialize,
@@ -2096,24 +1998,23 @@ mod tests {
             "#,
             ".TestProto",
             _file_descriptor,
-            message_descriptor
+            _message_descriptor
         );
 
-        let mut expected_message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let values = match index {
-                0 | 2 | 3 => [F32(20.013), F32(19.895)],
-                1 => [F64(0.12340000000000001), F64(-0.12350000000000001)],
-                4 => [F32(0.0), F32(0.1)],
-                _ => unreachable!(),
-            };
-
-            for value in values {
-                field.mut_repeated(&mut *expected_message).push(value);
-            }
-        }
-
-        let message_deserialize = DeserializeSeedWrapper { message: expected_message };
+        let message_deserialize = DeserializeSeedWrapper::from_text(
+            r#"
+            my_fixed_float: 20.013
+            my_fixed_float: 19.895
+            my_fixed_double: 0.12340000000000001
+            my_fixed_double: -0.12350000000000001
+            my_one_byte_fixed_float: 20.013
+            my_one_byte_fixed_float: 19.895
+            my_two_byte_fixed_float: 20.013
+            my_two_byte_fixed_float: 19.895
+            my_three_byte_fixed_float: 0.0
+            my_three_byte_fixed_float: 0.1
+        "#,
+        );
 
         assert_de_tokens(
             &message_deserialize,
@@ -2184,26 +2085,17 @@ mod tests {
             }
             "#,
             ".TestProto",
-            file_descriptor,
-            message_descriptor
+            _file_descriptor,
+            _message_descriptor
         );
 
-        let enum_descriptor1 = file_descriptor.enum_by_full_name(".TestEnumOne").unwrap();
-        let enum_descriptor2 = file_descriptor.enum_by_full_name(".TestEnumTwo").unwrap();
-        let enum_descriptor3 = file_descriptor.enum_by_full_name(".TestEnumThree").unwrap();
-        let mut expected_message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let value = match index {
-                0 => Enum(enum_descriptor1.clone(), 0),
-                1 => Enum(enum_descriptor2.clone(), 0),
-                2 => Enum(enum_descriptor3.clone(), 0),
-                _ => unreachable!(),
-            };
-
-            field.set_singular_field(&mut *expected_message, value);
-        }
-
-        let message_deserialize = DeserializeSeedWrapper { message: expected_message };
+        let message_deserialize = DeserializeSeedWrapper::from_text(
+            r#"
+            my_1_byte_enum: A
+            my_2_byte_enum: A
+            my_3_byte_enum: A
+        "#,
+        );
 
         assert_de_tokens(
             &message_deserialize,
@@ -2259,26 +2151,17 @@ mod tests {
             }
             "#,
             ".TestProto",
-            file_descriptor,
-            message_descriptor
+            _file_descriptor,
+            _message_descriptor
         );
 
-        let enum_descriptor1 = file_descriptor.enum_by_full_name(".TestEnumOne").unwrap();
-        let enum_descriptor2 = file_descriptor.enum_by_full_name(".TestEnumTwo").unwrap();
-        let enum_descriptor3 = file_descriptor.enum_by_full_name(".TestEnumThree").unwrap();
-        let mut expected_message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let value = match index {
-                0 => Enum(enum_descriptor1.clone(), 255),
-                1 => Enum(enum_descriptor2.clone(), 65535),
-                2 => Enum(enum_descriptor3.clone(), 16777215),
-                _ => unreachable!(),
-            };
-
-            field.set_singular_field(&mut *expected_message, value);
-        }
-
-        let message_deserialize = DeserializeSeedWrapper { message: expected_message };
+        let message_deserialize = DeserializeSeedWrapper::from_text(
+            r#"
+            my_1_byte_enum: B
+            my_2_byte_enum: B
+            my_3_byte_enum: B
+        "#,
+        );
 
         assert_de_tokens(
             &message_deserialize,
@@ -2314,33 +2197,17 @@ mod tests {
             }
             "#,
             ".TestProto",
-            file_descriptor,
-            message_descriptor
+            _file_descriptor,
+            _message_descriptor
         );
-        let inner_descriptor = file_descriptor.message_by_full_name(".InnerProto").unwrap();
-
-        let mut expected_message = message_descriptor.new_instance();
-        for (index, field) in message_descriptor.fields().enumerate() {
-            let value = match index {
-                0 => I64(-64),
-                1 => {
-                    let mut inner_message = inner_descriptor.new_instance();
-                    for (index, field) in inner_descriptor.fields().enumerate() {
-                        let value = match index {
-                            0 => U32(32),
-                            _ => unreachable!(),
-                        };
-
-                        field.set_singular_field(&mut *inner_message, value);
-                    }
-                    Message(inner_message)
-                }
-                _ => unreachable!(),
-            };
-
-            field.set_singular_field(&mut *expected_message, value);
-        }
-        let message_deserialize = DeserializeSeedWrapper { message: expected_message };
+        let message_deserialize = DeserializeSeedWrapper::from_text(
+            r#"
+            my_i64: -64
+            my_inner_proto {
+              my_u32: 32
+            }
+        "#,
+        );
 
         assert_de_tokens(
             &message_deserialize,
@@ -2384,21 +2251,15 @@ mod tests {
             }
             "#,
             ".TestProto",
-            file_descriptor,
-            message_descriptor
+            _file_descriptor,
+            _message_descriptor
         );
 
-        let inner_descriptor = file_descriptor.message_by_full_name(".InnerProto").unwrap();
-        let not_skipped_field_descriptor =
-            message_descriptor.field_by_name("my_not_skipped_inner_proto").unwrap();
-
-        let mut expected_message = message_descriptor.new_instance();
-        not_skipped_field_descriptor.set_singular_field(
-            &mut *expected_message,
-            ReflectValueBox::Message(inner_descriptor.new_instance()),
+        let message_deserialize = DeserializeSeedWrapper::from_text(
+            r#"
+            my_not_skipped_inner_proto {}
+        "#,
         );
-
-        let message_deserialize = DeserializeSeedWrapper { message: expected_message };
 
         assert_de_tokens(
             &message_deserialize,
