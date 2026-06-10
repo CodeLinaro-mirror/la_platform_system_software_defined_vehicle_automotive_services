@@ -27,7 +27,6 @@ rust_protobuf {
     ],
     proto_flags: [
         "-I external/protobuf/src",
-        "-I .",
     ],
     source_stem: "sdvtestconcal_proto_rust",
     vendor_available: true,
