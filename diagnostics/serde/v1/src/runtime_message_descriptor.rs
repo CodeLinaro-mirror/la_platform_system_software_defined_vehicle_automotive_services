@@ -46,3 +46,19 @@ pub fn get_file_descriptor(proto_text: &str) -> FileDescriptor {
 pub fn get_message_descriptor(proto_text: &str, message_name: &str) -> MessageDescriptor {
     get_file_descriptor(proto_text).message_by_full_name(message_name).unwrap()
 }
+
+pub fn get_dyn_message_from_text(
+    message_descriptor: &MessageDescriptor,
+    textproto: &str,
+) -> Box<dyn protobuf::MessageDyn> {
+    let mut message = message_descriptor.new_instance();
+    protobuf::text_format::merge_from_str(&mut *message, textproto).unwrap();
+    message
+}
+
+pub fn get_message_bytes_from_text(
+    message_descriptor: &MessageDescriptor,
+    textproto: &str,
+) -> Vec<u8> {
+    get_dyn_message_from_text(message_descriptor, textproto).write_to_bytes_dyn().unwrap()
+}
