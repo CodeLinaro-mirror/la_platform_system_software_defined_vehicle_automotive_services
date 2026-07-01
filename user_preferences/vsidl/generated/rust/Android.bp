@@ -20,26 +20,27 @@ package {
 }
 
 genrule {
-    name: "vsidlc_diagnostics_v1_catalog_files",
+    name: "vsidlc_user_preferences_v1_catalog_files",
     srcs: [
-        ":diagnostics_v1_catalog_files",
+        ":user_preferences_v1_catalog_files",
         ":sdv_vsidl_v1_protos",
-        ":libdiagnostics_v1_protos",
+        ":libuser_preferences_protos_stable",
     ],
     tools: [
         "vsidlc",
         "soong_zip",
         "generate_zip_catalog",
+        "avbtool",
     ],
     out: [
-        "generated_rs.zip",
+        "generated.zip",
     ],
     cmd: "bash $(location generate_zip_catalog) " +
         "$(location vsidlc) " +
         "$(location soong_zip) " +
-        "'$(locations :diagnostics_v1_catalog_files)' " +
+        "'$(locations :user_preferences_v1_catalog_files)' " +
         "$(genDir) " +
         "$(out)" +
-        " '$(locations :libdiagnostics_v1_protos)'" +
+        " '$(locations :libuser_preferences_protos_stable)'" +
         " -- --target-api latest",
 }

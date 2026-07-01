@@ -20,26 +20,29 @@ package {
 }
 
 genrule {
-    name: "vsidlc_libstandard_signals_catalog_protos",
+    name: "vsidlc_ssc_test_catalog_files",
     srcs: [
-        ":libstandard_signals_catalog_protos",
+        ":ssc_test_catalog_files",
         ":sdv_vsidl_v1_protos",
+        ":libssc_test_protos",
+        ":libstandard_signals_catalog_protos",
         ":libstandard_signals_catalog_files",
     ],
     tools: [
         "vsidlc",
         "soong_zip",
         "generate_zip_catalog",
+        "avbtool",
     ],
     out: [
-        "generated_rs.zip",
+        "generated.zip",
     ],
     cmd: "bash $(location generate_zip_catalog) " +
         "$(location vsidlc) " +
         "$(location soong_zip) " +
-        "'$(locations :libstandard_signals_catalog_protos)' " +
+        "'$(locations :ssc_test_catalog_files)' " +
         "$(genDir) " +
         "$(out)" +
-        " '$(locations :libstandard_signals_catalog_files)'" +
+        " '$(locations :libssc_test_protos) $(locations :libstandard_signals_catalog_protos) $(locations :libstandard_signals_catalog_files)'" +
         " -- --target-api latest",
 }
