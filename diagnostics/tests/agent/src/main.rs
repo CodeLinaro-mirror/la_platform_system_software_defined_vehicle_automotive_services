@@ -27,12 +27,12 @@ use futures::stream::StreamExt;
 use log::{debug, info, warn};
 use protobuf::MessageDyn;
 use protobuf::MessageFull;
+use sdv_comms::ContextRef;
 use sdv_comms::dt::{SubscriberOptions, SubscriberStream};
 use sdv_comms::id::ServiceFqin;
 use sdv_comms::rpc::{Client, ClientOptions};
 use sdv_comms::sd::ServiceUnitChangeEvent;
 use sdv_comms::sd::{ServiceDiscoveryManager, ServiceUnitDefinition, UnitType};
-use sdv_comms::ContextRef;
 use sdv_config_provider::{vsidl_provider, vsidl_provider_api::VsidlConfigProvider};
 use sdv_debug_utils::DebugBinderConnection;
 use sdv_status_rs::{SdvResult, SdvStatus, SdvStatusCode};
@@ -90,7 +90,7 @@ async fn main() -> anyhow::Result<()> {
 
     let dm = DebugBinderConnection::initialize(DUMP_REPORT_TITLE, BINDER_TAG);
     let dumpsys_logger = Arc::new(Logger::new());
-    dm.add_reporter("Log", &dumpsys_logger);
+    dm.add_reporter("Log", Arc::downgrade(&dumpsys_logger));
 
     let dumpsys_logger_uds_server = dumpsys_logger.clone();
     let server = UdsServer::new().with_on_listening_callback(move |_addr| {
@@ -129,18 +129,30 @@ async fn main() -> anyhow::Result<()> {
     let dumpsys_logger_io_control_interaction: Arc<Logger> = Arc::new(Logger::new());
     let dumpsys_logger_routine_control_interaction: Arc<Logger> = Arc::new(Logger::new());
     let dumpsys_logger_fault_listener_interaction: Arc<Logger> = Arc::new(Logger::new());
-    dm.add_reporter("Log Listen to Enable Conditions", &dumpsys_logger_listen_to_enable_conditions);
-    dm.add_reporter("Log Listen to Operation Cycles", &dumpsys_logger_listen_to_operation_cycles);
-    dm.add_reporter("Log Listen to Events", &dumpsys_logger_listen_to_events);
-    dm.add_reporter("Log Listen to Data Item Interaction", &dumpsys_logger_data_item_interaction);
-    dm.add_reporter("Log Listen to IO Control Interaction", &dumpsys_logger_io_control_interaction);
+    dm.add_reporter(
+        "Log Listen to Enable Conditions",
+        Arc::downgrade(&dumpsys_logger_listen_to_enable_conditions),
+    );
+    dm.add_reporter(
+        "Log Listen to Operation Cycles",
+        Arc::downgrade(&dumpsys_logger_listen_to_operation_cycles),
+    );
+    dm.add_reporter("Log Listen to Events", Arc::downgrade(&dumpsys_logger_listen_to_events));
+    dm.add_reporter(
+        "Log Listen to Data Item Interaction",
+        Arc::downgrade(&dumpsys_logger_data_item_interaction),
+    );
+    dm.add_reporter(
+        "Log Listen to IO Control Interaction",
+        Arc::downgrade(&dumpsys_logger_io_control_interaction),
+    );
     dm.add_reporter(
         "Log Listen to Routing Control Interaction",
-        &dumpsys_logger_routine_control_interaction,
+        Arc::downgrade(&dumpsys_logger_routine_control_interaction),
     );
     dm.add_reporter(
         "Log Listen to Faukt Listener Interaction",
-        &dumpsys_logger_fault_listener_interaction,
+        Arc::downgrade(&dumpsys_logger_fault_listener_interaction),
     );
 
     tokio::spawn(listen_to_enable_conditions(
@@ -195,10 +207,10 @@ async fn listen_to_all_publications_of_type<T: PublicationUnitType>(
     context: ContextRef,
     vsidl_provider: Arc<dyn VsidlConfigProvider>,
     handler: impl Fn(ServiceUnitDefinition, Arc<dyn VsidlConfigProvider>, T::Message, Arc<Logger>)
-        + Send
-        + Sync
-        + Clone
-        + 'static,
+    + Send
+    + Sync
+    + Clone
+    + 'static,
     dumpsys_logger: Arc<Logger>,
 ) {
     let dumpsys_logger_inner = dumpsys_logger.clone();
