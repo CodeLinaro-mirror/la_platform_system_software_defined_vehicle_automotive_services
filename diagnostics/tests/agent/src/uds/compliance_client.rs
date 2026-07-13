@@ -19,13 +19,13 @@ use diagnostics_v1_api::data_item_service::{
 };
 use futures::StreamExt;
 use log::info;
-use protobuf::reflect::MessageDescriptor;
 use protobuf::Message;
 use protobuf::MessageFull;
+use protobuf::reflect::MessageDescriptor;
+use sdv_comms::ContextRef;
 use sdv_comms::id::ServiceFqin;
 use sdv_comms::rpc::{Client, ClientOptions};
 use sdv_comms::sd::{ServiceDiscoveryManager, ServiceUnitDefinition, UnitNameDiscoveryArgs};
-use sdv_comms::ContextRef;
 use sdv_config_provider::vsidl_provider_api::VsidlConfigProvider;
 use sdv_status_rs::{SdvResult, SdvStatus, SdvStatusCode};
 use std::sync::Arc;
