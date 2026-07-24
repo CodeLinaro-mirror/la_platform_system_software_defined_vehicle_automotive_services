@@ -16,6 +16,9 @@
 {
   "sdv_automotive_services_presubmit": [
     {
+      "name": "sdv_compliance_concal_test"
+    },
+    {
       "name": "sdv_compliance_diagnostics_manager_test"
     },
     {
