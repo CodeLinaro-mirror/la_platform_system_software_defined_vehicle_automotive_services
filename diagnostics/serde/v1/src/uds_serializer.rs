@@ -325,7 +325,7 @@ mod tests {
             my_bool: false,
             my_inner_struct: InnerStruct {
                 my_fixed_bytes: [1, 2, 3],
-                my_fixed_string: [b'h', b'e', b'l', b'l', b'o', b'\xE2', b'\x9D', b'\xA4'],
+                my_fixed_string: *b"hello\xE2\x9D\xA4",
             },
         };
 
